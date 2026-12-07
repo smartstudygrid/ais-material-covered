@@ -8,10 +8,10 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Educational Typography: Merriweather (Academic Serif) + Inter (Clean UI Sans) -->
+  <!-- Typography: Instrument Serif (display) + Inter (UI) + JetBrains Mono (labels & figures) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
@@ -19,7 +19,8 @@
         extend: {
           fontFamily: {
             sans: ['Inter', 'system-ui', 'sans-serif'],
-            serif: ['Merriweather', 'Georgia', 'serif'],
+            serif: ['Instrument Serif', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
           },
           colors: {
             navy: {
@@ -52,7 +53,9 @@
     }
 
     .font-academic {
-      font-family: 'Merriweather', Georgia, serif;
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-weight: 400 !important;
+      letter-spacing: -0.01em;
     }
 
     /* Subtle scholarly gradient for hero header */
@@ -103,6 +106,260 @@
       list-style-type: decimal;
       padding-left: 20px;
       margin: 4px 0;
+    }
+
+
+    /* =====================================================================
+       VISUAL REFRESH — navy / gold / cream design system
+       ===================================================================== */
+    :root {
+      --ink: #0b192c;
+      --navy: #13294b;
+      --navy-2: #1d3b66;
+      --gold: #c89b3c;
+      --gold-soft: #e2b857;
+      --gold-deep: #a67c24;
+      --cream: #f6f3ec;
+      --cream-2: #ebe4d6;
+      --shadow-sm: 0 1px 2px rgba(11, 25, 44, .06), 0 1px 1px rgba(11, 25, 44, .04);
+      --shadow-md: 0 14px 30px -14px rgba(11, 25, 44, .30), 0 4px 10px -4px rgba(11, 25, 44, .08);
+      --shadow-lg: 0 30px 60px -20px rgba(11, 25, 44, .45);
+      --ease: cubic-bezier(.2, .8, .2, 1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background:
+        radial-gradient(900px 420px at 92% -6%, rgba(200, 155, 60, .13), transparent 62%),
+        radial-gradient(800px 480px at -8% 8%, rgba(29, 59, 102, .08), transparent 60%),
+        #f6f3ec;
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    ::selection { background: var(--gold-soft); color: var(--ink); }
+
+    /* Scrollbars */
+    * { scrollbar-width: thin; scrollbar-color: #c9bfa8 transparent; }
+    *::-webkit-scrollbar { width: 10px; height: 10px; }
+    *::-webkit-scrollbar-thumb { background: #cfc5ae; border-radius: 999px; border: 3px solid transparent; background-clip: padding-box; }
+    *::-webkit-scrollbar-thumb:hover { background: #b9ad92; background-clip: padding-box; border: 3px solid transparent; }
+
+    /* Interaction polish */
+    button, select, input, textarea { font-family: inherit; }
+    button { transition: transform .15s var(--ease), box-shadow .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease, opacity .2s ease; cursor: pointer; }
+    button:not(:disabled):active { transform: translateY(1px) scale(.985); }
+    button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 10px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none !important;
+      border-color: var(--gold) !important;
+      box-shadow: 0 0 0 4px rgba(200, 155, 60, .22) !important;
+    }
+    input, select, textarea { transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease; }
+
+    /* Shared micro-typography */
+    .eyebrow {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--gold-deep);
+    }
+
+    /* ---------- Header ---------- */
+    .academic-header-bg {
+      position: relative; isolation: isolate;
+      background:
+        radial-gradient(620px 240px at 92% -10%, rgba(226, 184, 87, .22), transparent 70%),
+        radial-gradient(500px 260px at 0% 120%, rgba(39, 76, 130, .55), transparent 70%),
+        linear-gradient(135deg, #0b192c 0%, #13294b 55%, #0f2342 100%) !important;
+    }
+    .academic-header-bg::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background-image: radial-gradient(rgba(255, 255, 255, .09) 1px, transparent 1.2px);
+      background-size: 20px 20px;
+      -webkit-mask-image: linear-gradient(100deg, transparent 5%, #000 55%, #000);
+              mask-image: linear-gradient(100deg, transparent 5%, #000 55%, #000);
+    }
+    .header-gold-line { box-shadow: 0 10px 30px -12px rgba(11, 25, 44, .55); }
+    .header-gold-line::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+      background: linear-gradient(90deg, var(--gold-deep), var(--gold-soft) 35%, var(--gold) 65%, var(--gold-deep));
+    }
+
+    .brand-emblem {
+      background: linear-gradient(145deg, rgba(226, 184, 87, .30), rgba(200, 155, 60, .10)) !important;
+      border: 1px solid rgba(226, 184, 87, .55) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 8px 18px -8px rgba(0, 0, 0, .5);
+    }
+
+    #header-dept-title { font-size: 1.55rem; line-height: 1.1; letter-spacing: -.012em; }
+    @media (min-width: 640px) { #header-dept-title { font-size: 1.95rem; } }
+    #header-cycle-subtitle {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px !important; letter-spacing: .01em; color: rgba(226, 232, 240, .72) !important;
+      margin-top: 6px !important;
+    }
+
+    /* Navigation: segmented glass pill */
+    #nav-tab-buttons {
+      background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12);
+      padding: 4px; border-radius: 14px; gap: 2px !important;
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    }
+    @media (max-width: 767px) {
+      #nav-tab-buttons { flex-wrap: nowrap !important; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+      #nav-tab-buttons::-webkit-scrollbar { display: none; }
+      #main-nav-tabs > div:first-child { max-width: 100%; }
+    }
+    .nav-tab { white-space: nowrap; }
+    .nav-tab {
+      position: relative; padding: .5rem .95rem; border-radius: 10px;
+      font-size: 12.5px; font-weight: 600; color: #cbd5e1; letter-spacing: .005em;
+    }
+    .nav-tab:hover { color: #fff; background: rgba(255, 255, 255, .09); }
+    .nav-tab-active, .nav-tab-active:hover {
+      background: #fff; color: var(--navy);
+      box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .5), inset 0 -2px 0 var(--gold);
+    }
+
+    #btn-header-packet {
+      background: linear-gradient(180deg, var(--gold-soft), var(--gold)) !important;
+      box-shadow: 0 8px 18px -8px rgba(200, 155, 60, .8), inset 0 1px 0 rgba(255, 255, 255, .45);
+      padding: .5rem .9rem !important; border-radius: 11px !important;
+    }
+    #btn-header-packet:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    #btn-header-template {
+      border: 1px solid rgba(255, 255, 255, .18); border-radius: 11px !important; padding: .5rem .85rem !important;
+    }
+    #btn-leader-login {
+      border-radius: 11px !important; padding: .5rem 1rem !important;
+      box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .6);
+    }
+    #btn-leader-login:hover, #btn-open-my-editor:hover { transform: translateY(-1px); }
+    #header-auth-controls > * { border-radius: 11px; }
+
+    /* ---------- Page head ---------- */
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .page-head h2 { font-size: 2rem; line-height: 1.05; color: var(--navy); margin-top: 4px; }
+    .page-head h2 em { color: var(--gold-deep); font-style: italic; }
+    .count-chip {
+      font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 700; color: #64748b;
+      background: rgba(255, 255, 255, .7); border: 1px solid var(--cream-2); padding: 5px 10px; border-radius: 999px;
+    }
+
+    /* ---------- Stat cards ---------- */
+    .stat-card {
+      position: relative; overflow: hidden; background: #fff; border: 1px solid var(--cream-2);
+      border-radius: 20px; box-shadow: var(--shadow-sm); padding: 20px;
+      transition: box-shadow .25s ease, transform .25s var(--ease);
+    }
+    .stat-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .stat-card::after {
+      content: ""; position: absolute; right: -40px; top: -40px; width: 130px; height: 130px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(200, 155, 60, .13), transparent 70%); pointer-events: none;
+    }
+    .stat-hero { background: linear-gradient(180deg, #fff 0%, #fcfbf8 100%); }
+    .stat-num { font-size: 2.35rem; line-height: 1; color: var(--navy); }
+    .stat-num small { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600; color: #64748b; letter-spacing: 0; margin-left: 6px; }
+    .stat-icon {
+      width: 34px; height: 34px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center;
+      background: var(--cream); color: var(--navy); border: 1px solid var(--cream-2);
+    }
+
+    .ring {
+      --size: 104px; width: var(--size); height: var(--size); border-radius: 50%; flex: none;
+      background: conic-gradient(var(--gold) calc(var(--pct) * 1%), #ece6d8 0);
+      display: grid; place-items: center; position: relative;
+      box-shadow: 0 10px 24px -12px rgba(200, 155, 60, .7);
+    }
+    .ring::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: #fff; box-shadow: inset 0 2px 6px rgba(11, 25, 44, .08); }
+    .ring > span { position: relative; font-size: 2rem; color: var(--navy); line-height: 1; }
+    .ring > span small { font-size: 1rem; color: #64748b; margin-left: 1px; }
+
+    .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; border: 1px solid transparent; }
+    .chip i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .chip-done { background: #ecfdf5; color: #047857; border-color: #a7f3d0; } .chip-done i { background: #10b981; }
+    .chip-draft { background: #fffbeb; color: #b45309; border-color: #fde68a; } .chip-draft i { background: #f59e0b; }
+    .chip-over { background: #fff1f2; color: #be123c; border-color: #fecdd3; } .chip-over i { background: #f43f5e; }
+    .chip-todo { background: #f1f5f9; color: #475569; border-color: #e2e8f0; } .chip-todo i { background: #94a3b8; }
+
+    .pips { display: flex; gap: 4px; margin-top: 14px; }
+    .pip { flex: 1; height: 8px; border-radius: 4px; background: #e9e3d3; transition: transform .2s ease, background-color .3s ease; }
+    .pip:hover { transform: scaleY(1.7); }
+    .pip-Completed { background: linear-gradient(180deg, #34d399, #059669); }
+    .pip-Draft { background: linear-gradient(180deg, #fbbf24, #d97706); }
+    .pip-Overdue { background: linear-gradient(180deg, #fb7185, #e11d48); }
+
+    .mini-bar { height: 6px; border-radius: 999px; background: #ece6d8; overflow: hidden; margin-top: 12px; }
+    .mini-bar > div { height: 100%; border-radius: 999px; transition: width .7s var(--ease); }
+
+    /* ---------- Banners & filter bar ---------- */
+    #main-content > .mb-5[class*="rounded-xl"] { border-radius: 16px; box-shadow: var(--shadow-sm); padding: 14px 18px; font-size: 12.5px; }
+    #main-content > section.bg-white.p-4 { border-radius: 18px; box-shadow: var(--shadow-sm); background: rgba(255, 255, 255, .85); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    #filter-search {
+      padding-left: 32px !important;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z'/%3E%3C/svg%3E") no-repeat 10px center / 15px;
+    }
+    #main-content select, #main-content input[type="search"] { height: 34px; }
+
+    /* ---------- Slot cards ---------- */
+    .slot-card { position: relative; overflow: hidden; transition: transform .28s var(--ease), box-shadow .28s ease, border-color .28s ease; border-radius: 20px !important; }
+    .slot-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md) !important; border-color: #dccfae !important; }
+    .slot-grade-mark {
+      position: absolute; right: 14px; bottom: 64px; font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 88px; line-height: .8; color: rgba(19, 41, 75, .055); pointer-events: none; user-select: none;
+      transition: color .3s ease, transform .4s var(--ease);
+    }
+    .slot-card:hover .slot-grade-mark { color: rgba(200, 155, 60, .16); transform: translateX(-4px) scale(1.04); }
+    .slot-card > div, .slot-card > div > * { position: relative; }
+    .slot-card h3 { font-size: 1.5rem; line-height: 1.1; color: var(--navy); }
+    .leader-avatar {
+      width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(145deg, var(--navy-2), var(--navy));
+      color: var(--gold-soft); font-size: 9px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+      letter-spacing: .02em; flex: none;
+    }
+    .slot-card .section-chip {
+      padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; border: 1px solid transparent;
+    }
+
+    /* ---------- Generic cards in other views ---------- */
+    #main-content .bg-white.rounded-2xl { transition: box-shadow .25s ease, border-color .25s ease; }
+    #main-content .font-academic.text-base { font-size: 1.3rem; line-height: 1.1; color: var(--navy); }
+    #main-content .font-academic.text-lg { font-size: 1.6rem; line-height: 1.1; color: var(--navy); }
+    #main-content table thead { background: linear-gradient(180deg, #fcfbf8, #f6f3ec) !important; }
+    #main-content table th { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 700; letter-spacing: .1em; }
+    #main-content table tbody tr { transition: background-color .15s ease; }
+
+    /* ---------- Modals & toasts ---------- */
+    #modal-root { -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); animation: fadeIn .25s ease both; }
+    #modal-panel {
+      border: 1px solid rgba(200, 155, 60, .28) !important; border-radius: 22px !important;
+      box-shadow: var(--shadow-lg) !important; animation: popIn .34s var(--ease) both;
+    }
+    #modal-panel h3.font-academic { font-size: 1.45rem; line-height: 1.1; }
+    #toast-container > div {
+      border-left: 4px solid var(--gold-soft); border-radius: 14px !important;
+      box-shadow: 0 18px 36px -14px rgba(11, 25, 44, .55) !important; animation: toastIn .38s var(--ease);
+    }
+
+    /* ---------- Footer ---------- */
+    .footer-bar { position: relative; background: #fff !important; border-top: 0 !important; }
+    .footer-bar::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+    .footer-bar .credit { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .02em; }
+
+    /* ---------- Motion ---------- */
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes popIn { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+    .view-enter { animation: rise .45s var(--ease) both; }
+    .stagger > * { animation: rise .55s var(--ease) both; animation-delay: calc(var(--i, 0) * 38ms); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
     }
 
     /* Dedicated Print Area (Hidden on screen, clean PDF output on print) */
@@ -172,12 +429,12 @@
   <div id="app-shell" class="min-h-screen flex flex-col">
 
     <!-- Academic Top Header -->
-    <header class="academic-header-bg text-white border-b-4 border-gold-500 shadow-md">
+    <header class="academic-header-bg header-gold-line text-white">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <!-- Brand & Department Emblem -->
           <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-2xl bg-gold-500/20 border border-gold-400/50 flex items-center justify-center shrink-0 shadow-inner">
+            <div class="brand-emblem w-12 h-12 rounded-2xl flex items-center justify-center shrink-0">
               <!-- Open Book Academic SVG -->
               <svg class="w-7 h-7 text-gold-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
@@ -185,10 +442,10 @@
             </div>
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <h1 id="header-dept-title" class="font-academic text-lg sm:text-xl font-bold tracking-tight text-white">
+                <h1 id="header-dept-title" class="font-academic text-white">
                   Boys Section — English Department
                 </h1>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gold-500/20 text-gold-400 border border-gold-400/40">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gold-500/20 text-gold-400 border border-gold-400/40" style="font-family:'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em">
                   Grades 4–12
                 </span>
               </div>
@@ -223,11 +480,11 @@
     <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6"></main>
 
     <!-- Footer -->
-    <footer class="border-t border-parchment-200 bg-white mt-auto">
+    <footer class="footer-bar mt-auto">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
         <div class="font-medium text-slate-600">Boys Section — English Department · Material Covered Portal (Grades 4–12)</div>
-        <div class="font-medium text-slate-600">
-          Al Rowad International School - Designed by: <strong class="text-navy-900">Amanullah Khan</strong>
+        <div class="font-medium text-slate-600 credit">
+          Al Rowad International School · Designed by <strong class="text-navy-900">Amanullah Khan</strong>
         </div>
       </div>
     </footer>
@@ -1034,11 +1291,7 @@ ${getStarterHtmlTemplate()}
           .map((t) => {
             const active = state.activeTab === t.id;
             return `
-              <button data-nav-tab="${t.id}" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
-                active
-                  ? 'bg-white text-navy-900 shadow-sm'
-                  : 'text-slate-200 hover:bg-white/10 hover:text-white'
-              }">
+              <button data-nav-tab="${t.id}" type="button" ${active ? 'aria-current="page"' : ''} class="nav-tab ${active ? 'nav-tab-active' : ''}">
                 ${escapeHtml(t.label)}
               </button>
             `;
@@ -1058,6 +1311,8 @@ ${getStarterHtmlTemplate()}
          ----------------------------------------------------------------------- */
       function renderDashboardView() {
         const main = document.getElementById('main-content');
+        const doAnimate = animateNext;
+        animateNext = false;
         const total = state.slots.length;
         const completed = state.slots.filter((s) => isSlotCompleted(s)).length;
         const drafts = state.slots.filter((s) => getEffectiveStatus(s) === 'Draft Saved').length;
@@ -1113,9 +1368,13 @@ ${getStarterHtmlTemplate()}
 
         const cardsHtml = filtered.length
           ? filtered
-              .map((slot) => {
+              .map((slot, idx) => {
                 const effStatus = getEffectiveStatus(slot);
                 const canEdit = canUserEditSlot(slot.id);
+                const leaderName = (slot.leader || '').trim();
+                const leaderInitials = leaderName
+                  ? leaderName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
+                  : '?';
                 const accentBorder =
                   slot.track === 'SAT'
                     ? 'border-t-emerald-600'
@@ -1134,7 +1393,7 @@ ${getStarterHtmlTemplate()}
                       ${activeSections
                         .map(
                           (sec) =>
-                            `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-parchment-100 text-slate-700 border border-parchment-200">${escapeHtml(sec.label)}</span>`
+                            `<span class="section-chip" style="background:${sec.bgTint};color:${sec.accent};border-color:${sec.accent}33">${escapeHtml(sec.label)}</span>`
                         )
                         .join('')}
                      </div>`
@@ -1143,7 +1402,8 @@ ${getStarterHtmlTemplate()}
                     : `<div class="mt-2.5 text-[11px] text-slate-400 italic">No sections added yet</div>`;
 
                 return `
-                  <article class="bg-white rounded-2xl border border-parchment-200 border-t-4 ${accentBorder} shadow-sm hover:shadow-md transition flex flex-col justify-between p-5">
+                  <article class="slot-card bg-white border border-parchment-200 border-t-4 ${accentBorder} shadow-sm flex flex-col justify-between p-5" style="--i:${idx}">
+                    <span class="slot-grade-mark" aria-hidden="true">${slot.grade}</span>
                     <div>
                       <div class="flex items-start justify-between gap-2">
                         <div>
@@ -1155,11 +1415,11 @@ ${getStarterHtmlTemplate()}
 
                       <div class="mt-4 pt-3 border-t border-slate-100 space-y-1 text-xs">
                         <div class="flex items-center justify-between gap-2">
-                          <span class="text-slate-500">Leader:</span>
-                          <span class="font-semibold text-slate-800 text-right">${escapeHtml(slot.leader || 'Unassigned')}</span>
+                          <span class="text-slate-500">Leader</span>
+                          <span class="font-semibold text-slate-800 text-right inline-flex items-center gap-2"><span class="leader-avatar">${escapeHtml(leaderInitials)}</span>${escapeHtml(slot.leader || 'Unassigned')}</span>
                         </div>
                         <div class="flex items-center justify-between gap-2">
-                          <span class="text-slate-500">Updated:</span>
+                          <span class="text-slate-500">Updated</span>
                           <span class="text-slate-600">${slot.updatedAt ? escapeHtml(formatDateTime(slot.updatedAt)) : '—'}</span>
                         </div>
                       </div>
@@ -1192,6 +1452,13 @@ ${getStarterHtmlTemplate()}
              </div>`;
 
         main.innerHTML = `
+          <div class="page-head">
+            <div>
+              <span class="eyebrow">Overview · ${escapeHtml(state.settings.academicTerm)}</span>
+              <h2 class="font-academic">Material covered, <em>grade by grade</em></h2>
+            </div>
+            <span class="count-chip">${filtered.length} / ${total} SLOTS SHOWN</span>
+          </div>
           ${lockBannerHtml}
           ${reminderBannerHtml}
 
@@ -1203,38 +1470,57 @@ ${getStarterHtmlTemplate()}
                      <span class="w-3 h-3 rounded-full bg-gold-500 animate-ping"></span>
                      <span>Verifying uploaded material from Google Sheet...</span>
                    </div>`
-                : `<div class="md:col-span-2 bg-white rounded-2xl border border-parchment-200 shadow-sm p-5">
+                : `<div class="stat-card stat-hero md:col-span-2">
+                    <div class="flex items-center gap-5">
+                      <div class="ring" style="--pct:${pct}" role="img" aria-label="${pct} percent complete"><span class="font-academic">${pct}<small>%</small></span></div>
+                      <div class="min-w-0 flex-1">
+                        <span class="eyebrow">Department Completion</span>
+                        <div class="font-academic stat-num mt-1.5">${completed}<small>of ${total} slots completed</small></div>
+                        <div class="flex flex-wrap gap-1.5 mt-3">
+                          <span class="chip chip-done"><i></i>${completed} Completed</span>
+                          <span class="chip chip-draft"><i></i>${drafts} Drafts</span>
+                          ${overdue > 0 ? `<span class="chip chip-over"><i></i>${overdue} Overdue</span>` : ''}
+                          <span class="chip chip-todo"><i></i>${pending} Pending</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="pips" aria-hidden="true">
+                      ${state.slots
+                        .map((sl) => {
+                          const es = getEffectiveStatus(sl);
+                          const cls = es === 'Completed' ? 'pip-Completed' : es === 'Draft Saved' ? 'pip-Draft' : es === 'Overdue' ? 'pip-Overdue' : '';
+                          return `<span class="pip ${cls}" title="${escapeHtml(sl.label)} — ${escapeHtml(es)}"></span>`;
+                        })
+                        .join('')}
+                    </div>
+                  </div>
+
+                  <div class="stat-card flex flex-col justify-between">
                     <div class="flex items-center justify-between gap-2">
-                      <div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Department Completion</span>
-                        <div class="font-academic text-2xl font-bold text-navy-900 mt-0.5">${completed} / ${total} <span class="text-base font-sans font-semibold text-slate-500">(${pct}%)</span></div>
-                      </div>
-                      <span class="px-3 py-1 rounded-full text-xs font-bold bg-parchment-100 text-navy-900 border border-parchment-200">
-                        ${drafts} Drafts · ${pending} Pending
-                      </span>
+                      <span class="eyebrow" style="color:#0369a1">Lower &amp; Middle · G4–G8</span>
+                      <span class="stat-icon" style="color:#0369a1"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342" /></svg></span>
                     </div>
-                    <div class="w-full h-3 rounded-full bg-parchment-200 overflow-hidden mt-3.5">
-                      <div class="h-full bg-gradient-to-r from-navy-900 to-gold-500 rounded-full transition-all duration-500" style="width:${pct}%"></div>
-                    </div>
+                    <div class="font-academic stat-num mt-3">${g48Done}<small>of 5 slots</small></div>
+                    <div class="mini-bar"><div style="width:${(g48Done / 5) * 100}%;background:linear-gradient(90deg,#0ea5e9,#0369a1)"></div></div>
+                    <span class="text-[11px] text-slate-500 mt-2">Single track per grade</span>
                   </div>
 
-                  <div class="bg-white rounded-2xl border border-parchment-200 shadow-sm p-5 flex flex-col justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700">Lower &amp; Middle (G4–G8)</span>
-                    <div class="font-academic text-2xl font-bold text-navy-900 mt-1">${g48Done} / 5</div>
-                    <span class="text-xs text-slate-500 mt-1">Single track per grade</span>
-                  </div>
-
-                  <div class="bg-white rounded-2xl border border-parchment-200 shadow-sm p-5 flex flex-col justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">High School (G9–G12)</span>
-                    <div class="flex items-center gap-4 mt-1">
-                      <div>
-                        <div class="font-academic text-xl font-bold text-emerald-700">${satDone}/4</div>
-                        <div class="text-[11px] text-slate-500 font-semibold">SAT Stream</div>
+                  <div class="stat-card flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="eyebrow" style="color:#475569">High School · G9–G12</span>
+                      <span class="stat-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" /></svg></span>
+                    </div>
+                    <div class="flex items-center gap-4 mt-3">
+                      <div class="flex-1">
+                        <div class="font-academic stat-num" style="font-size:1.9rem;color:#047857">${satDone}<small>/4</small></div>
+                        <div class="text-[11px] text-slate-500 font-semibold mt-1">SAT Stream</div>
+                        <div class="mini-bar" style="margin-top:8px"><div style="width:${(satDone / 4) * 100}%;background:linear-gradient(90deg,#34d399,#047857)"></div></div>
                       </div>
-                      <div class="h-8 w-px bg-slate-200"></div>
-                      <div>
-                        <div class="font-academic text-xl font-bold text-rose-700">${britDone}/4</div>
-                        <div class="text-[11px] text-slate-500 font-semibold">British IG/AS/A2</div>
+                      <div class="h-14 w-px bg-slate-200"></div>
+                      <div class="flex-1">
+                        <div class="font-academic stat-num" style="font-size:1.9rem;color:#be123c">${britDone}<small>/4</small></div>
+                        <div class="text-[11px] text-slate-500 font-semibold mt-1">British IG/AS/A2</div>
+                        <div class="mini-bar" style="margin-top:8px"><div style="width:${(britDone / 4) * 100}%;background:linear-gradient(90deg,#fb7185,#be123c)"></div></div>
                       </div>
                     </div>
                   </div>`
@@ -1275,7 +1561,7 @@ ${getStarterHtmlTemplate()}
           </section>
 
           <!-- 13-Slot Cards Grid -->
-          <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 ${doAnimate ? 'stagger' : ''}">
             ${cardsHtml}
           </section>
         `;
@@ -1300,7 +1586,13 @@ ${getStarterHtmlTemplate()}
 
         document.getElementById('filter-search').addEventListener('input', (e) => {
           state.filters.search = e.target.value;
+          const caret = e.target.selectionStart;
           renderDashboardView();
+          const again = document.getElementById('filter-search');
+          if (again) {
+            again.focus();
+            try { again.setSelectionRange(caret, caret); } catch (err) { /* ignore */ }
+          }
         });
 
         const btnPending = document.getElementById('btn-filter-pending');
@@ -2686,7 +2978,9 @@ ${getStarterHtmlTemplate()}
       /* -----------------------------------------------------------------------
          14. MAIN APP RENDERER & INITIALIZATION
          ----------------------------------------------------------------------- */
+      let animateNext = true; // stagger cards only on tab switch / first load / sync, not on every filter keystroke
       function renderApp() {
+        animateNext = true;
         renderHeader();
         if (state.activeTab === 'dashboard') {
           renderDashboardView();
@@ -2697,6 +2991,10 @@ ${getStarterHtmlTemplate()}
         } else if (state.activeTab === 'admin') {
           renderAdminView();
         }
+        const mainEl = document.getElementById('main-content');
+        mainEl.classList.remove('view-enter');
+        void mainEl.offsetWidth;
+        mainEl.classList.add('view-enter');
       }
 
       // Static Header Action Bindings
