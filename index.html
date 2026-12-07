@@ -786,8 +786,33 @@
         `.trim();
       }
 
-      function parseEnglishSectionsFromHtml(html) {
-        const defaultItems = ENGLISH_SECTION_DEFS.map((def) => ({
+      /* Listening is only assessed for Grade 9 IG and Grade 10 IG */
+      function slotAllowsListening(slot) {
+        return Boolean(slot) && slot.track === 'British' && (Number(slot.grade) === 9 || Number(slot.grade) === 10);
+      }
+      function sectionDefsForSlot(slot) {
+        return ENGLISH_SECTION_DEFS.filter((d) => d.key !== 'listening' || !slot || slotAllowsListening(slot));
+      }
+
+      /* Department grade groups: Lower 4–6 · Middle 7–9 · Higher SAT 10–12 · British 9–12 */
+      const SLOT_GROUPS = {
+        lower:   { short: 'Lower · G4–6',        full: 'Lower School (Grades 4–6)',      range: 'Grades 4–6',   color: '#0369a1', grad: 'linear-gradient(90deg,#38bdf8,#0369a1)' },
+        middle:  { short: 'Middle · G7–9',       full: 'Middle School (Grades 7–9)',     range: 'Grades 7–9',   color: '#0f766e', grad: 'linear-gradient(90deg,#2dd4bf,#0f766e)' },
+        higher:  { short: 'Higher SAT · G10–12', full: 'Higher SAT (Grades 10–12)',      range: 'Grades 10–12 · SAT', color: '#047857', grad: 'linear-gradient(90deg,#34d399,#047857)' },
+        british: { short: 'British · G9–12',     full: 'British Section (Grades 9–12)',  range: 'Grades 9–12 · IG / AS / A2', color: '#be123c', grad: 'linear-gradient(90deg,#fb7185,#be123c)' },
+      };
+      function getSlotGroup(slot) {
+        if (slot.track === 'British') return 'british';
+        if (slot.track === 'SAT') return Number(slot.grade) <= 9 ? 'middle' : 'higher';
+        return Number(slot.grade) <= 6 ? 'lower' : 'middle';
+      }
+      function getSlotGroupLabel(slot) {
+        return SLOT_GROUPS[getSlotGroup(slot)].full;
+      }
+
+      function parseEnglishSectionsFromHtml(html, slot) {
+        const defsForSlot = sectionDefsForSlot(slot);
+        const defaultItems = defsForSlot.map((def) => ({
           ...def,
           enabled: !def.defaultUnchecked,
           topics: '',
@@ -807,7 +832,7 @@
 
         const foundMap = {};
         cards.forEach((card) => {
-          const def = ENGLISH_SECTION_DEFS.find((d) => card.classList.contains(`mc-sec-${d.key}`));
+          const def = defsForSlot.find((d) => card.classList.contains(`mc-sec-${d.key}`));
           if (!def) return;
           const pagesEl = card.querySelector('.mc-sec-pages');
           const listItems = Array.from(card.querySelectorAll('.mc-sec-list li')).map((li) => li.textContent.trim());
@@ -825,7 +850,7 @@
 
         return {
           isStructured: true,
-          items: ENGLISH_SECTION_DEFS.map((def) => ({
+          items: defsForSlot.map((def) => ({
             ...def,
             enabled: Boolean(foundMap[def.key]),
             topics: foundMap[def.key] ? foundMap[def.key].topics : '',
@@ -1043,14 +1068,16 @@ ${getStarterHtmlTemplate()}
         return slot.status === 'Completed' ? 'Draft Saved' : (slot.status || 'Not Started');
       }
 
-      function getTrackBadgeHtml(track) {
-        if (track === 'SAT') {
+      function getTrackBadgeHtml(slotOrTrack) {
+        const slot = typeof slotOrTrack === 'object' && slotOrTrack ? slotOrTrack : { track: slotOrTrack, grade: 4 };
+        if (slot.track === 'SAT') {
           return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">SAT Stream</span>`;
         }
-        if (track === 'British') {
+        if (slot.track === 'British') {
           return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-800 border border-rose-200">British / IG-AS-A2</span>`;
         }
-        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200">Grades 4–8</span>`;
+        const g = SLOT_GROUPS[getSlotGroup(slot)];
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200">${escapeHtml(g.short)}</span>`;
       }
 
       function getStatusBadgeHtml(status) {
@@ -1101,7 +1128,12 @@ ${getStarterHtmlTemplate()}
       function buildStandardizedDocumentHtml(slot) {
         const effStatus = getEffectiveStatus(slot);
         const exportDate = formatShortDate(new Date().toISOString());
-        const cleanBody = sanitizeHtml(slot.html || '');
+        let sourceHtml = slot.html || '';
+        if (sourceHtml.includes('mc-sec-listening') && !slotAllowsListening(slot)) {
+          const reparsed = parseEnglishSectionsFromHtml(sourceHtml, slot);
+          if (reparsed.isStructured) sourceHtml = buildEnglishSectionsHtml(reparsed.items);
+        }
+        const cleanBody = sanitizeHtml(sourceHtml);
 
         const bodyContent = cleanBody
           ? cleanBody
@@ -1127,7 +1159,7 @@ ${getStarterHtmlTemplate()}
                 </div>
                 <div style="text-align:right;">
                   <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:#c89b3c;color:#0b192c;font-size:10.5px;font-weight:800;letter-spacing:0.04em;">
-                    ${escapeHtml(slot.track)}
+                    ${escapeHtml(getSlotGroupLabel(slot))}
                   </div>
                 </div>
               </div>
@@ -1157,7 +1189,7 @@ ${getStarterHtmlTemplate()}
                 </div>
               </div>
               <div style="margin-top:10px;padding-top:6px;border-top:2px solid #c89b3c;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:9.5px;color:#64748b;">
-                <span>${escapeHtml(state.settings.schoolName)} · ${escapeHtml(slot.label)} (${escapeHtml(slot.track)}) · Al Rowad International School</span>
+                <span>${escapeHtml(state.settings.schoolName)} · ${escapeHtml(slot.label)} (${escapeHtml(SLOT_GROUPS[getSlotGroup(slot)].short)}) · Al Rowad International School</span>
                 <span>Last Updated: ${escapeHtml(formatDateTime(slot.updatedAt))}</span>
               </div>
             </div>
@@ -1195,7 +1227,7 @@ ${getStarterHtmlTemplate()}
                     ${slotsToPrint
                       .map(
                         (s) =>
-                          `<li><strong>${escapeHtml(s.label)}</strong> (${escapeHtml(s.track)}) — ${escapeHtml(s.leader)} <span style="color:#64748b;">[${escapeHtml(getEffectiveStatus(s))}]</span></li>`
+                          `<li><strong>${escapeHtml(s.label)}</strong> (${escapeHtml(SLOT_GROUPS[getSlotGroup(s)].short)}) — ${escapeHtml(s.leader)} <span style="color:#64748b;">[${escapeHtml(getEffectiveStatus(s))}]</span></li>`
                       )
                       .join('')}
                   </ol>
@@ -1350,18 +1382,19 @@ ${getStarterHtmlTemplate()}
         const pct = total ? Math.round((completed / total) * 100) : 0;
 
         // Track breakdowns
-        const g48Done = state.slots.filter((s) => s.track === 'Grades 4–8' && isSlotCompleted(s)).length;
-        const satDone = state.slots.filter((s) => s.track === 'SAT' && isSlotCompleted(s)).length;
-        const britDone = state.slots.filter((s) => s.track === 'British' && isSlotCompleted(s)).length;
+        const groupStats = ['lower', 'middle', 'higher', 'british'].map((k) => {
+          const inGroup = state.slots.filter((s) => getSlotGroup(s) === k);
+          return { key: k, total: inGroup.length, done: inGroup.filter((s) => isSlotCompleted(s)).length, ...SLOT_GROUPS[k] };
+        });
 
         // Apply filters
         const q = state.filters.search.trim().toLowerCase();
         const filtered = state.slots.filter((slot) => {
-          if (state.filters.track !== 'All' && slot.track !== state.filters.track) return false;
+          if (state.filters.track !== 'All' && getSlotGroup(slot) !== state.filters.track) return false;
           if (state.filters.grade !== 'All' && String(slot.grade) !== state.filters.grade) return false;
           if (state.filters.status !== 'All' && getEffectiveStatus(slot) !== state.filters.status) return false;
           if (q) {
-            const hay = `${slot.label} ${slot.track} ${slot.leader}`.toLowerCase();
+            const hay = `${slot.label} ${slot.track} ${getSlotGroupLabel(slot)} ${slot.leader}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -1412,7 +1445,7 @@ ${getStarterHtmlTemplate()}
                       : 'border-t-navy-800';
 
                 // Detect included English section pills if structured
-                const parsed = parseEnglishSectionsFromHtml(slot.html);
+                const parsed = parseEnglishSectionsFromHtml(slot.html, slot);
                 const activeSections = parsed.isStructured
                   ? parsed.items.filter((i) => i.enabled && i.key !== 'notes')
                   : [];
@@ -1437,7 +1470,7 @@ ${getStarterHtmlTemplate()}
                       <div class="flex items-start justify-between gap-2">
                         <div>
                           <h3 class="font-academic text-base font-bold text-navy-900">${escapeHtml(slot.label)}</h3>
-                          <div class="mt-1">${getTrackBadgeHtml(slot.track)}</div>
+                          <div class="mt-1">${getTrackBadgeHtml(slot)}</div>
                         </div>
                         ${getStatusBadgeHtml(effStatus)}
                       </div>
@@ -1499,7 +1532,7 @@ ${getStarterHtmlTemplate()}
                      <span class="w-3 h-3 rounded-full bg-gold-500 animate-ping"></span>
                      <span>Verifying uploaded material from Google Sheet...</span>
                    </div>`
-                : `<div class="stat-card stat-hero md:col-span-2">
+                : `<div class="stat-card stat-hero md:col-span-4">
                     <div class="flex items-center gap-5">
                       <div class="ring" style="--pct:${pct}" role="img" aria-label="${pct} percent complete"><span class="font-academic">${pct}<small>%</small></span></div>
                       <div class="min-w-0 flex-1">
@@ -1524,34 +1557,20 @@ ${getStarterHtmlTemplate()}
                     </div>
                   </div>
 
+                  ${groupStats
+                    .map(
+                      (g) => `
                   <div class="stat-card flex flex-col justify-between">
                     <div class="flex items-center justify-between gap-2">
-                      <span class="eyebrow" style="color:#0369a1">Lower &amp; Middle · G4–G8</span>
-                      <span class="stat-icon" style="color:#0369a1"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342" /></svg></span>
+                      <span class="eyebrow" style="color:${g.color}">${escapeHtml(g.short)}</span>
+                      <span class="stat-icon" style="color:${g.color}"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" /></svg></span>
                     </div>
-                    <div class="font-academic stat-num mt-3">${g48Done}<small>of 5 slots</small></div>
-                    <div class="mini-bar"><div style="width:${(g48Done / 5) * 100}%;background:linear-gradient(90deg,#0ea5e9,#0369a1)"></div></div>
-                    <span class="text-[11px] text-slate-500 mt-2">Single track per grade</span>
-                  </div>
-
-                  <div class="stat-card flex flex-col justify-between">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="eyebrow" style="color:#475569">High School · G9–G12</span>
-                      <span class="stat-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" /></svg></span>
-                    </div>
-                    <div class="flex items-center gap-4 mt-3">
-                      <div class="flex-1">
-                        <div class="font-academic stat-num" style="font-size:1.9rem;color:#047857">${satDone}<small>/4</small></div>
-                        <div class="text-[11px] text-slate-500 font-semibold mt-1">SAT Stream</div>
-                        <div class="mini-bar" style="margin-top:8px"><div style="width:${(satDone / 4) * 100}%;background:linear-gradient(90deg,#34d399,#047857)"></div></div>
-                      </div>
-                      <div class="h-14 w-px bg-slate-200"></div>
-                      <div class="flex-1">
-                        <div class="font-academic stat-num" style="font-size:1.9rem;color:#be123c">${britDone}<small>/4</small></div>
-                        <div class="text-[11px] text-slate-500 font-semibold mt-1">British IG/AS/A2</div>
-                        <div class="mini-bar" style="margin-top:8px"><div style="width:${(britDone / 4) * 100}%;background:linear-gradient(90deg,#fb7185,#be123c)"></div></div>
-                      </div>
-                    </div>
+                    <div class="font-academic stat-num mt-3" style="color:${g.color}">${g.done}<small>of ${g.total} slots</small></div>
+                    <div class="mini-bar"><div style="width:${g.total ? (g.done / g.total) * 100 : 0}%;background:${g.grad}"></div></div>
+                    <span class="text-[11px] text-slate-500 mt-2 font-semibold">${escapeHtml(g.full)}</span>
+                  </div>`
+                    )
+                    .join('')}
                   </div>`
             }
           </section>
@@ -1560,12 +1579,12 @@ ${getStarterHtmlTemplate()}
           <section class="bg-white rounded-2xl border border-parchment-200 shadow-sm p-4 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <!-- Track Pills -->
             <div class="flex flex-wrap items-center gap-1.5">
-              ${['All', 'Grades 4–8', 'SAT', 'British']
-                .map((tr) => {
+              ${[['All', 'All Tracks (13)'], ['lower', SLOT_GROUPS.lower.short], ['middle', SLOT_GROUPS.middle.short], ['higher', SLOT_GROUPS.higher.short], ['british', SLOT_GROUPS.british.short]]
+                .map(([tr, trLabel]) => {
                   const active = state.filters.track === tr;
                   return `<button data-filter-track="${tr}" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
                     active ? 'bg-navy-900 text-white shadow-sm' : 'bg-parchment-100 text-slate-700 hover:bg-parchment-200'
-                  }">${tr === 'All' ? 'All Tracks (13)' : tr}</button>`;
+                  }">${escapeHtml(trLabel)}</button>`;
                 })
                 .join('')}
             </div>
@@ -1706,7 +1725,7 @@ ${getStarterHtmlTemplate()}
                   <div class="px-5 py-3.5 bg-parchment-50 border-b border-parchment-200 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
                       <span class="font-academic font-bold text-navy-900">${escapeHtml(slot.label)}</span>
-                      ${getTrackBadgeHtml(slot.track)}
+                      ${getTrackBadgeHtml(slot)}
                     </div>
                     ${getStatusBadgeHtml(getEffectiveStatus(slot))}
                   </div>
@@ -1852,7 +1871,7 @@ ${getStarterHtmlTemplate()}
             return `
               <tr class="border-b border-slate-100 hover:bg-parchment-50">
                 <td class="py-2.5 px-4 font-semibold text-navy-900 whitespace-nowrap">${escapeHtml(slot.label)}</td>
-                <td class="py-2.5 px-4">${getTrackBadgeHtml(slot.track)}</td>
+                <td class="py-2.5 px-4">${getTrackBadgeHtml(slot)}</td>
                 <td class="py-2.5 px-4">${getStatusBadgeHtml(eff)}</td>
                 <td class="py-2.5 px-4 text-xs text-slate-600">${escapeHtml(slot.leader)}</td>
                 <td class="py-2.5 px-4 text-right whitespace-nowrap space-x-1.5">
@@ -2308,7 +2327,7 @@ ${getStarterHtmlTemplate()}
           <div class="px-5 py-3.5 border-b border-parchment-200 bg-parchment-50 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <h3 class="font-academic text-base font-bold text-navy-900">${escapeHtml(slot.label)}</h3>
-              ${getTrackBadgeHtml(slot.track)}
+              ${getTrackBadgeHtml(slot)}
               ${getStatusBadgeHtml(getEffectiveStatus(slot))}
             </div>
             <div class="flex items-center gap-2">
@@ -2347,9 +2366,10 @@ ${getStarterHtmlTemplate()}
               <label class="block font-bold text-slate-700 mb-1.5">Select Track / Scope</label>
               <select id="pkt-scope" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-navy-700 focus:outline-none">
                 <option value="All">All 13 Grade-Track Slots (Grades 4–12)</option>
-                <option value="Grades 4–8">Lower &amp; Middle School Only (Grades 4–8)</option>
-                <option value="SAT">High School SAT Stream Only (Grades 9–12 SAT)</option>
-                <option value="British">High School British Track Only (G9 IG – G12 A2)</option>
+                <option value="lower">Lower School Only (Grades 4–6)</option>
+                <option value="middle">Middle School Only (Grades 7–9)</option>
+                <option value="higher">Higher SAT Only (Grades 10–12)</option>
+                <option value="british">British Section Only (Grades 9–12)</option>
               </select>
             </div>
             <label class="flex items-center gap-2 cursor-pointer select-none">
@@ -2370,14 +2390,14 @@ ${getStarterHtmlTemplate()}
         document.getElementById('pkt-export').addEventListener('click', () => {
           const scope = document.getElementById('pkt-scope').value;
           const onlyDone = document.getElementById('pkt-only-done').checked;
-          let list = state.slots.filter((s) => (scope === 'All' ? true : s.track === scope));
+          let list = state.slots.filter((s) => (scope === 'All' ? true : getSlotGroup(s) === scope));
           if (onlyDone) list = list.filter((s) => s.status === 'Completed');
           if (!list.length) {
             showToast('No matching grades found for this packet.', 'warning');
             return;
           }
           closeModal();
-          const title = scope === 'All' ? 'Master Material Covered Packet (Grades 4–12)' : `${scope} — Material Covered Packet`;
+          const title = scope === 'All' ? 'Master Material Covered Packet (Grades 4–12)' : `${SLOT_GROUPS[scope].full} — Material Covered Packet`;
           printSlotsToPdf(list, title);
         });
       }
@@ -2551,13 +2571,13 @@ ${getStarterHtmlTemplate()}
                 ${editableSlots
                   .map(
                     (s) =>
-                      `<option value="${s.id}" class="text-navy-900" ${s.id === slot.id ? 'selected' : ''}>${escapeHtml(s.label)} (${escapeHtml(s.track)})</option>`
+                      `<option value="${s.id}" class="text-navy-900" ${s.id === slot.id ? 'selected' : ''}>${escapeHtml(s.label)} (${escapeHtml(SLOT_GROUPS[getSlotGroup(s)].short)})</option>`
                   )
                   .join('')}
                </select>`
             : '';
 
-        const parsedInitial = parseEnglishSectionsFromHtml(slot.html);
+        const parsedInitial = parseEnglishSectionsFromHtml(slot.html, slot);
         let builderItems = parsedInitial.items;
         let activeEditorMode = parsedInitial.isStructured ? 'sections' : 'raw';
         // Never pre-select a default exam type for new/not-started uploads so leaders actively choose the right one
@@ -2848,7 +2868,7 @@ ${getStarterHtmlTemplate()}
           if (mode === 'raw' && activeEditorMode === 'sections') {
             rawTextarea.value = buildEnglishSectionsHtml(builderItems);
           } else if (mode === 'sections' && activeEditorMode === 'raw') {
-            const parsed = parseEnglishSectionsFromHtml(rawTextarea.value);
+            const parsed = parseEnglishSectionsFromHtml(rawTextarea.value, slot);
             if (parsed.isStructured) {
               builderItems = parsed.items;
               renderSectionBuilderCards();
@@ -2879,7 +2899,7 @@ ${getStarterHtmlTemplate()}
         const btnTemplate = document.getElementById('ed-load-template');
         if (btnTemplate) {
           btnTemplate.addEventListener('click', () => {
-            builderItems = ENGLISH_SECTION_DEFS.map((def) => ({
+            builderItems = sectionDefsForSlot(slot).map((def) => ({
               ...def,
               enabled: def.key !== 'notes',
               topics: def.placeholder,
