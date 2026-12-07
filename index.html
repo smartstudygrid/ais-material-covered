@@ -483,8 +483,9 @@
     <footer class="footer-bar mt-auto">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
         <div class="font-medium text-slate-600">Boys Section — English Department · Material Covered Portal (Grades 4–12)</div>
-        <div class="font-medium text-slate-600 credit">
-          Al Rowad International School · Designed by <strong class="text-navy-900">Amanullah Khan</strong>
+        <div class="font-medium text-slate-600 credit sm:text-right">
+          <div>Head of Dept: <strong class="text-navy-900">Amanullah Khan</strong></div>
+          <div class="mt-0.5">Al Rowad International School · Designed by Amanullah Khan</div>
         </div>
       </div>
     </footer>
@@ -502,6 +503,8 @@
          ----------------------------------------------------------------------- */
       const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzX7Mh0Qf-lXhgUXyhO4J_2YV-sAIxXJaUkueUpN13gUMOtMe7GmvXvGi2UsaeQPZYBXA/exec';
       const STORAGE_URL_KEY = 'eng_portal_apps_script_url';
+      const HOD_NAME = 'Amanullah Khan';
+      const HOD_TITLE = 'Head of Dept';
 
       function getApiUrl() {
         try {
@@ -1106,40 +1109,57 @@ ${getStarterHtmlTemplate()}
                No material covered content has been submitted for <strong>${escapeHtml(slot.label)}</strong> yet.
              </div>`;
 
+        const lbl = 'font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#94a3b8;';
+        const val = 'display:block;margin-top:2px;font-size:12.5px;font-weight:700;color:#0f172a;';
         return `
-          <div class="doc-sheet" style="font-family:'Inter',system-ui,sans-serif;color:#0f172a;">
+          <div class="doc-sheet" style="font-family:'Inter',system-ui,sans-serif;color:#0f172a;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
             <!-- Standardized Department Cover Header -->
-            <div style="border:2px solid #13294b;border-radius:10px;overflow:hidden;margin-bottom:16px;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
-              <div style="background:#13294b;color:#ffffff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div style="border:1px solid #13294b;border-radius:12px;overflow:hidden;margin-bottom:14px;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
+              <div style="height:5px;background:linear-gradient(90deg,#a67c24,#e2b857 40%,#c89b3c 70%,#a67c24);"></div>
+              <div style="background:#13294b;color:#ffffff;padding:13px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
                 <div>
-                  <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#e2b857;font-weight:700;">
+                  <div style="font-size:9.5px;text-transform:uppercase;letter-spacing:0.16em;color:#e2b857;font-weight:700;">
                     ${escapeHtml(state.settings.schoolName)}
                   </div>
-                  <div style="font-size:18px;font-weight:800;margin-top:2px;font-family:'Merriweather',Georgia,serif;">
-                    Material Covered — ${escapeHtml(slot.label)}
+                  <div style="font-size:26px;line-height:1.1;margin-top:5px;font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-0.01em;">
+                    Material Covered <span style="color:#e2b857;font-style:italic;">— ${escapeHtml(slot.label)}</span>
                   </div>
                 </div>
                 <div style="text-align:right;">
-                  <div style="display:inline-block;padding:3px 10px;border-radius:999px;background:#c89b3c;color:#0b192c;font-size:11px;font-weight:800;">
+                  <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:#c89b3c;color:#0b192c;font-size:10.5px;font-weight:800;letter-spacing:0.04em;">
                     ${escapeHtml(slot.track)}
                   </div>
                 </div>
               </div>
-              <div style="background:#f8fafc;padding:9px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;font-size:11.5px;border-top:1px solid #cbd5e1;">
-                <div><span style="color:#64748b;font-weight:600;">Academic Term:</span><br/><strong style="color:#0f172a;">${escapeHtml(slot.term || state.settings.academicTerm)}</strong></div>
-                <div><span style="color:#64748b;font-weight:600;">Exam Type:</span><br/><strong style="color:#0f172a;">${escapeHtml(slot.examType || state.settings.defaultExamType)}</strong></div>
-                <div><span style="color:#64748b;font-weight:600;">Grade Leader:</span><br/><strong style="color:#0f172a;">${escapeHtml(slot.leader || '—')}</strong></div>
-                <div><span style="color:#64748b;font-weight:600;">Status / Exported:</span><br/><strong style="color:#0f172a;">${escapeHtml(effStatus)} · ${escapeHtml(exportDate)}</strong></div>
+              <div style="background:#fcfbf8;padding:12px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;border-top:1px solid #ebe4d6;">
+                <div><span style="${lbl}">Academic Term</span><strong style="${val}">${escapeHtml(slot.term || state.settings.academicTerm)}</strong></div>
+                <div><span style="${lbl}">Exam Type</span><strong style="${val}">${escapeHtml(slot.examType || state.settings.defaultExamType)}</strong></div>
+                <div><span style="${lbl}">Grade Leader</span><strong style="${val}">${escapeHtml(slot.leader || '—')}</strong></div>
+                <div><span style="${lbl}">Status / Exported</span><strong style="${val}">${escapeHtml(effStatus)} · ${escapeHtml(exportDate)}</strong></div>
               </div>
             </div>
 
             <!-- Grade Material Content -->
             <div>${bodyContent}</div>
 
-            <!-- Standardized Footer -->
-            <div style="margin-top:18px;padding-top:8px;border-top:1px solid #cbd5e1;display:flex;justify-content:space-between;font-size:10px;color:#64748b;">
-              <span>${escapeHtml(state.settings.schoolName)} · ${escapeHtml(slot.label)} (${escapeHtml(slot.track)})</span>
-              <span>Last Updated: ${escapeHtml(formatDateTime(slot.updatedAt))}</span>
+            <!-- Sign-off & Footer -->
+            <div class="print-avoid-break" style="margin-top:12px;page-break-inside:avoid;break-inside:avoid;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;">
+                <div style="min-width:200px;">
+                  <div style="height:16px;border-bottom:1px solid #13294b;"></div>
+                  <div style="margin-top:5px;font-size:9px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#a67c24;">Approved by</div>
+                  <div style="font-size:13px;font-weight:700;color:#13294b;">${HOD_TITLE}: ${HOD_NAME}</div>
+                </div>
+                <div style="min-width:200px;text-align:right;">
+                  <div style="height:16px;border-bottom:1px solid #cbd5e1;"></div>
+                  <div style="margin-top:5px;font-size:9px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#94a3b8;">Grade Leader</div>
+                  <div style="font-size:12.5px;font-weight:600;color:#334155;">${escapeHtml(slot.leader || '—')}</div>
+                </div>
+              </div>
+              <div style="margin-top:10px;padding-top:6px;border-top:2px solid #c89b3c;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:9.5px;color:#64748b;">
+                <span>${escapeHtml(state.settings.schoolName)} · ${escapeHtml(slot.label)} (${escapeHtml(slot.track)}) · Al Rowad International School</span>
+                <span>Last Updated: ${escapeHtml(formatDateTime(slot.updatedAt))}</span>
+              </div>
             </div>
           </div>
         `;
@@ -1154,30 +1174,39 @@ ${getStarterHtmlTemplate()}
         const coverHtml =
           slotsToPrint.length > 1
             ? `
-              <div class="print-page-break" style="padding:32px 20px;border:3px double #13294b;border-radius:14px;text-align:center;min-height:240mm;display:flex;flex-direction:column;justify-content:center;align-items:center;">
-                <div style="font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#a67c24;margin-bottom:10px;">
+              <div class="print-page-break" style="position:relative;padding:40px 28px;border:1px solid #13294b;border-radius:16px;text-align:center;min-height:240mm;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
+                <div style="position:absolute;left:0;right:0;top:0;height:10px;background:linear-gradient(90deg,#a67c24,#e2b857 40%,#c89b3c 70%,#a67c24);"></div>
+                <div style="position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(90deg,#a67c24,#e2b857 40%,#c89b3c 70%,#a67c24);"></div>
+                <div style="font-size:11px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:#a67c24;margin-bottom:14px;">
                   ${escapeHtml(state.settings.schoolName)}
                 </div>
-                <h1 style="font-family:'Merriweather',Georgia,serif;font-size:28px;color:#13294b;margin:0 0 10px 0;">
+                <div style="width:56px;height:2px;background:#c89b3c;margin-bottom:18px;"></div>
+                <h1 style="font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:42px;line-height:1.08;color:#13294b;margin:0 0 12px 0;max-width:520px;">
                   ${escapeHtml(packetTitle || 'Master Material Covered Packet')}
                 </h1>
-                <p style="font-size:14px;color:#475569;margin:0 0 24px 0;">
+                <p style="font-size:13.5px;color:#475569;margin:0 0 28px 0;">
                   ${escapeHtml(state.settings.academicTerm)} · ${escapeHtml(state.settings.defaultExamType)}
                 </p>
-                <div style="width:100%;max-width:460px;text-align:left;border:1px solid #cbd5e1;border-radius:10px;padding:16px;background:#f8fafc;">
-                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#64748b;margin-bottom:8px;">
+                <div style="width:100%;max-width:480px;text-align:left;border:1px solid #ebe4d6;border-radius:12px;padding:18px 20px;background:#fcfbf8;">
+                  <div style="font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#a67c24;margin-bottom:8px;">
                     Included Grades (${slotsToPrint.length})
                   </div>
-                  <ol style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.8;color:#0f172a;">
+                  <ol style="margin:0;padding-left:20px;font-size:12px;line-height:1.85;color:#0f172a;">
                     ${slotsToPrint
                       .map(
                         (s) =>
-                          `<li><strong>${escapeHtml(s.label)}</strong> (${escapeHtml(s.track)}) — ${escapeHtml(s.leader)} [${escapeHtml(getEffectiveStatus(s))}]</li>`
+                          `<li><strong>${escapeHtml(s.label)}</strong> (${escapeHtml(s.track)}) — ${escapeHtml(s.leader)} <span style="color:#64748b;">[${escapeHtml(getEffectiveStatus(s))}]</span></li>`
                       )
                       .join('')}
                   </ol>
                 </div>
-                <div style="margin-top:28px;font-size:11px;color:#64748b;">
+                <div style="margin-top:44px;">
+                  <div style="width:220px;height:30px;border-bottom:1px solid #13294b;margin:0 auto;"></div>
+                  <div style="margin-top:6px;font-size:9.5px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#a67c24;">Approved by</div>
+                  <div style="font-size:15px;font-weight:700;color:#13294b;">${HOD_TITLE}: ${HOD_NAME}</div>
+                  <div style="font-size:11px;color:#64748b;margin-top:2px;">Al Rowad International School</div>
+                </div>
+                <div style="margin-top:22px;font-size:10.5px;color:#94a3b8;">
                   Generated on ${escapeHtml(formatDateTime(new Date().toISOString()))}
                 </div>
               </div>
