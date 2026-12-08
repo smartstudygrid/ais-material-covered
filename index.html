@@ -287,7 +287,22 @@
     .pips { display: flex; gap: 4px; margin-top: 14px; }
     .pip { flex: 1; height: 8px; border-radius: 4px; background: #e9e3d3; transition: transform .2s ease, background-color .3s ease; }
     .pip:hover { transform: scaleY(1.7); }
-    .pip-Completed { background: linear-gradient(180deg, #34d399, #059669); }
+    .pip-Approved { background: linear-gradient(180deg, #34d399, #059669); }
+    .pip-Pending { background: linear-gradient(180deg, #a78bfa, #6d28d9); }
+    .chip-await { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; } .chip-await i { background: #8b5cf6; }
+    .slot-card.is-approved { border-color: #bbf7d0 !important; }
+    .slot-card.is-approved::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+      background: linear-gradient(90deg, #34d399, #059669);
+    }
+    .review-note { background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; border-radius: 12px; padding: 8px 10px; font-size: 11px; line-height: 1.45; margin-top: 10px; }
+    .btn-open-sheet {
+      display: inline-flex; align-items: center; gap: 6px; padding: .45rem .85rem; border-radius: 11px;
+      font-size: 12px; font-weight: 700; color: #fff; text-decoration: none;
+      background: linear-gradient(180deg, #16a34a, #15803d); border: 1px solid rgba(255,255,255,.18);
+      box-shadow: 0 8px 18px -10px rgba(21, 128, 61, .9);
+    }
+    .btn-open-sheet:hover { filter: brightness(1.08); transform: translateY(-1px); }
     .pip-Draft { background: linear-gradient(180deg, #fbbf24, #d97706); }
     .pip-Overdue { background: linear-gradient(180deg, #fb7185, #e11d48); }
 
@@ -499,6 +514,7 @@
       const STORAGE_URL_KEY = 'eng_portal_apps_script_url';
       const HOD_NAME = 'Amanullah Khan';
       const HOD_TITLE = 'Head of Dept';
+      const HOD_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1U6vOPzPnHMdAQcdBgWEqyJ0gbqiPfpHhChemsFsdKws/edit?gid=1290044312#gid=1290044312';
 
       function getApiUrl() {
         try {
@@ -879,7 +895,7 @@
           { username: 'kamel.elolimy', password: 'G11SAT-26', fullName: 'Kamel Sadek Elolimy', role: 'leader', allowedSlots: ['g11-sat'], active: true },
           { username: 'ahmed.alseddeek', password: 'G12SAT-26', fullName: 'Ahmed Abubkr Alseddeek', role: 'leader', allowedSlots: ['g12-sat'], active: true },
           { username: 'manzoor.ahmed', password: 'G9IG-26', fullName: 'Manzoor Ahmed (ESL)', role: 'leader', allowedSlots: ['g9-brit'], active: true },
-          { username: 'abul.hassan', password: 'IG11-26', fullName: 'Abul Hassan (EFL / G11 AS)', role: 'leader', allowedSlots: ['g9-brit', 'g11-brit'], active: true },
+          { username: 'abul.hassan', password: 'IG11-26', fullName: 'Abul Hassan (FLE / G11 AS)', role: 'leader', allowedSlots: ['g10-brit-fle', 'g11-brit'], active: true },
           { username: 'amanullah.khan', password: 'G10IG-26', fullName: 'Amanullah Khan', role: 'leader', allowedSlots: ['g10-brit'], active: true },
           { username: 'sayed.siraj', password: 'G12A2-26', fullName: 'Sayed Siraj', role: 'leader', allowedSlots: ['g12-brit'], active: true },
         ];
@@ -924,27 +940,32 @@
         });
 
         const defs = [
-          { id: 'g4-std', grade: 4, track: 'Grades 4–8', label: 'Grade 4', status: 'Completed', leader: 'Mahmoud Nagah Gadou', term: '2026–2027 · Semester 1', examType: 'Semester 1 Final Exam', updatedAt: '2026-12-03T10:15:00', html: sampleG4 },
+          { id: 'g4-std', grade: 4, track: 'Grades 4–8', label: 'Grade 4', status: 'Approved', leader: 'Mahmoud Nagah Gadou', term: '2026–2027 · Semester 1', examType: 'Semester 1 Final Exam', updatedAt: '2026-12-03T10:15:00', html: sampleG4 },
           { id: 'g5-std', grade: 5, track: 'Grades 4–8', label: 'Grade 5', status: 'Draft Saved', leader: 'Mohamed Hussein Jama', term: '2026–2027 · Semester 1', examType: 'Semester 1 Final Exam', updatedAt: '2026-12-05T14:20:00', html: makeSampleHtml({ reading: { topics: 'Units 1–3 Anthology comprehension', pages: 'Anthology pp. 1–48' }, grammar: { topics: 'Nouns, verbs, and sentence types (Draft)', pages: 'Ch. 1–3' } }) },
           { id: 'g6-std', grade: 6, track: 'Grades 4–8', label: 'Grade 6', status: 'Not Started', leader: 'Shakeeb Saad', term: '2026–2027 · Semester 1', examType: 'Semester 1 Final Exam', updatedAt: null, html: '' },
-          { id: 'g7-std', grade: 7, track: 'Grades 4–8', label: 'Grade 7', status: 'Completed', leader: 'Ahmed Ali Abdurrahman', term: '2026–2027 · Semester 1', examType: 'Semester 1 Final Exam', updatedAt: '2026-12-04T09:40:00', html: sampleG4 },
+          { id: 'g7-std', grade: 7, track: 'Grades 4–8', label: 'Grade 7', status: 'Approved', leader: 'Ahmed Ali Abdurrahman', term: '2026–2027 · Semester 1', examType: 'Semester 1 Final Exam', updatedAt: '2026-12-04T09:40:00', html: sampleG4 },
           { id: 'g8-std', grade: 8, track: 'Grades 4–8', label: 'Grade 8', status: 'Not Started', leader: 'Saeed Rehmat', term: '2026–2027 · Semester 1', examType: 'Semester 1 Final Exam', updatedAt: null, html: '' },
 
-          { id: 'g9-sat', grade: 9, track: 'SAT', label: 'Grade 9 SAT', status: 'Completed', leader: 'Mohammad Hamdi Qargaz', term: '2026–2027 · Semester 1', examType: 'Semester 1 Final Exam', updatedAt: '2026-12-02T13:10:00', html: sampleG9SAT },
-          { id: 'g9-brit', grade: 9, track: 'British', label: 'Grade 9 IG', status: 'Completed', leader: 'Manzoor Ahmed (ESL) / Abul Hassan (EFL)', term: '2026–2027 · Semester 1', examType: 'Semester 1 Final Exam', updatedAt: '2026-12-04T11:55:00', html: sampleG9IG },
+          { id: 'g9-sat', grade: 9, track: 'SAT', label: 'Grade 9 SAT', status: 'Pending Approval', leader: 'Mohammad Hamdi Qargaz', term: '2026–2027 · Semester 1', examType: 'Semester 1 Final Exam', updatedAt: '2026-12-02T13:10:00', html: sampleG9SAT },
+          { id: 'g9-brit', grade: 9, track: 'British', label: 'Grade 9 IG', status: 'Approved', leader: 'Manzoor Ahmed (ESL)', term: '2026–2027 · Semester 1', examType: 'Semester 1 Final Exam', updatedAt: '2026-12-04T11:55:00', html: sampleG9IG },
 
-          { id: 'g10-sat', grade: 10, track: 'SAT', label: 'Grade 10 SAT', status: 'Completed', leader: 'Mohamed Sobby', term: '2026–2027 · Semester 1', examType: 'Semester 1 Final Exam', updatedAt: '2026-12-05T08:30:00', html: sampleG9SAT },
+          { id: 'g10-sat', grade: 10, track: 'SAT', label: 'Grade 10 SAT', status: 'Approved', leader: 'Mohamed Sobby', term: '2026–2027 · Semester 1', examType: 'Semester 1 Final Exam', updatedAt: '2026-12-05T08:30:00', html: sampleG9SAT },
           { id: 'g10-brit', grade: 10, track: 'British', label: 'Grade 10 IG', status: 'Draft Saved', leader: 'Amanullah Khan', term: '2026–2027 · Semester 1', examType: 'Semester 1 Final Exam', updatedAt: '2026-12-06T12:05:00', html: sampleG9IG },
+
+          { id: 'g10-brit-fle', grade: 10, track: 'British', label: 'Grade 10 IG (FLE)', status: 'Not Started', leader: 'Abul Hassan', term: '2026–2027 · Semester 1', examType: 'Semester 1 Final Exam', updatedAt: null, html: '' },
 
           { id: 'g11-sat', grade: 11, track: 'SAT', label: 'Grade 11 SAT', status: 'Not Started', leader: 'Kamel Sadek Elolimy', term: '2026–2027 · Semester 1', examType: 'Semester 1 Final Exam', updatedAt: null, html: '' },
           { id: 'g11-brit', grade: 11, track: 'British', label: 'Grade 11 AS', status: 'Not Started', leader: 'Abul Hassan', term: '2026–2027 · Semester 1', examType: 'Semester 1 Final Exam', updatedAt: null, html: '' },
 
-          { id: 'g12-sat', grade: 12, track: 'SAT', label: 'Grade 12 SAT', status: 'Completed', leader: 'Ahmed Abubkr Alseddeek', term: '2026–2027 · Semester 1', examType: 'Semester 1 Final Exam', updatedAt: '2026-12-01T16:00:00', html: sampleG9SAT },
+          { id: 'g12-sat', grade: 12, track: 'SAT', label: 'Grade 12 SAT', status: 'Pending Approval', leader: 'Ahmed Abubkr Alseddeek', term: '2026–2027 · Semester 1', examType: 'Semester 1 Final Exam', updatedAt: '2026-12-01T16:00:00', html: sampleG9SAT },
           { id: 'g12-brit', grade: 12, track: 'British', label: 'Grade 12 A2', status: 'Draft Saved', leader: 'Sayed Siraj', term: '2026–2027 · Semester 1', examType: 'Semester 1 Final Exam', updatedAt: '2026-12-06T09:15:00', html: makeSampleHtml({ literature: { topics: 'Othello Acts 1–4\nUnseen Poetry comparison (Draft)', pages: 'A2 Set Texts' }, writing: { topics: 'Critical literary essay structure', pages: 'Mark Scheme Guide' } }) },
         ];
 
         return defs.map((d) => ({
           ...d,
+          approvedBy: d.status === 'Approved' ? 'Head of English Department' : '',
+          approvedAt: d.status === 'Approved' ? d.updatedAt : null,
+          reviewNote: '',
           history: d.html
             ? [
                 {
@@ -1000,7 +1021,7 @@
             totalCount: 13,
             slots: createInitialSlots().map((s) => ({
               ...s,
-              status: 'Completed',
+              status: 'Approved',
               examType: 'Semester 1 Mid-Term',
               html: s.html || getStarterHtmlTemplate(),
             })),
@@ -1021,19 +1042,31 @@
         return textOnly.length > 0;
       }
 
-      function isSlotCompleted(slot) {
-        return slot.status === 'Completed' && hasUploadedContent(slot);
+      /* Approval workflow: Not Started → Draft Saved → Pending Approval (leader submits) → Approved (HoD) */
+      function normalizeStatus(st) {
+        return st === 'Completed' ? 'Pending Approval' : st || 'Not Started';
+      }
+      function isSlotApproved(slot) {
+        return slot.status === 'Approved' && hasUploadedContent(slot);
+      }
+      function isSlotAwaiting(slot) {
+        return slot.status === 'Pending Approval' && hasUploadedContent(slot);
+      }
+      function isSlotSubmitted(slot) {
+        return isSlotApproved(slot) || isSlotAwaiting(slot);
       }
 
       function getEffectiveStatus(slot) {
-        if (isSlotCompleted(slot)) return 'Completed';
+        if (isSlotApproved(slot)) return 'Approved';
+        if (isSlotAwaiting(slot)) return 'Pending Approval';
         if (state.settings.cutoffDate) {
           const cutoff = new Date(state.settings.cutoffDate + 'T23:59:59');
           if (!isNaN(cutoff.getTime()) && new Date() > cutoff) {
             return 'Overdue';
           }
         }
-        return slot.status === 'Completed' ? 'Draft Saved' : (slot.status || 'Not Started');
+        const st = normalizeStatus(slot.status);
+        return st === 'Approved' || st === 'Pending Approval' ? 'Draft Saved' : st;
       }
 
       function getTrackBadgeHtml(slotOrTrack) {
@@ -1050,26 +1083,41 @@
 
       function getStatusBadgeHtml(status) {
         const map = {
-          Completed: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+          Approved: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+          'Pending Approval': 'bg-violet-100 text-violet-800 border-violet-300',
           'Draft Saved': 'bg-amber-100 text-amber-800 border-amber-300',
           'Not Started': 'bg-slate-100 text-slate-600 border-slate-300',
           Overdue: 'bg-rose-100 text-rose-800 border-rose-300',
         };
         const dotMap = {
-          Completed: 'bg-emerald-500',
+          'Pending Approval': 'bg-violet-500',
           'Draft Saved': 'bg-amber-500',
           'Not Started': 'bg-slate-400',
           Overdue: 'bg-rose-500',
         };
         const cls = map[status] || map['Not Started'];
-        const dot = dotMap[status] || dotMap['Not Started'];
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${cls}"><span class="w-1.5 h-1.5 rounded-full ${dot}"></span>${escapeHtml(status)}</span>`;
+        const marker =
+          status === 'Approved'
+            ? `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>`
+            : `<span class="w-1.5 h-1.5 rounded-full ${dotMap[status] || dotMap['Not Started']}"></span>`;
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${cls}">${marker}${escapeHtml(status)}</span>`;
       }
 
       function applyServerData(data) {
         if (!data) return;
         if (data.settings) state.settings = { ...state.settings, ...data.settings };
-        if (Array.isArray(data.slots) && data.slots.length) state.slots = data.slots;
+        if (Array.isArray(data.slots) && data.slots.length) {
+          // Keep any newly introduced slots (e.g. Grade 10 IG FLE) that the sheet does not know about yet
+          const defaults = createInitialSlots();
+          const have = new Set(data.slots.map((sl) => sl.id));
+          const merged = [...data.slots, ...defaults.filter((d) => !have.has(d.id))];
+          const order = defaults.map((d) => d.id);
+          const rank = (id) => (order.indexOf(id) === -1 ? 999 : order.indexOf(id));
+          state.slots = merged.sort((a, b) => rank(a.id) - rank(b.id));
+          state.slots.forEach((sl) => {
+            sl.status = normalizeStatus(sl.status);
+          });
+        }
         if (Array.isArray(data.archives)) state.archives = data.archives;
       }
 
@@ -1149,6 +1197,13 @@
                   <div style="height:16px;border-bottom:1px solid #13294b;"></div>
                   <div style="margin-top:5px;font-size:9px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#a67c24;">Approved by</div>
                   <div style="font-size:13px;font-weight:700;color:#13294b;">${HOD_TITLE}: ${HOD_NAME}</div>
+                  ${
+                    effStatus === 'Approved'
+                      ? `<div style="margin-top:3px;font-size:10px;font-weight:800;letter-spacing:0.06em;color:#047857;">&#10003; APPROVED${slot.approvedAt ? ' · ' + escapeHtml(formatShortDate(slot.approvedAt)) : ''}</div>`
+                      : effStatus === 'Pending Approval'
+                        ? `<div style="margin-top:3px;font-size:10px;font-weight:700;letter-spacing:0.06em;color:#b45309;">AWAITING HOD APPROVAL</div>`
+                        : ''
+                  }
                 </div>
                 <div style="min-width:200px;text-align:right;">
                   <div style="height:16px;border-bottom:1px solid #cbd5e1;"></div>
@@ -1246,6 +1301,10 @@
         const authEl = document.getElementById('header-auth-controls');
         if (state.auth.role === 'admin') {
           authEl.innerHTML = `
+            <a id="btn-open-sheet" class="btn-open-sheet" href="${HOD_SHEET_URL}" target="_blank" rel="noopener noreferrer" title="Open the Google Sheet database in a new tab">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.375 19.5h17.25m-17.25 0a1.125 1.125 0 01-1.125-1.125M3.375 19.5h7.5c.621 0 1.125-.504 1.125-1.125m-9.75 0V5.625m0 12.75v-1.5c0-.621.504-1.125 1.125-1.125m18.375 2.625V5.625m0 12.75c0 .621-.504 1.125-1.125 1.125m1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125m0 3.75h-7.5A1.125 1.125 0 0112 18.375m9.75-12.75c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125m19.5 0v1.5c0 .621-.504 1.125-1.125 1.125M2.25 5.625v1.5c0 .621.504 1.125 1.125 1.125m0 0h17.25m-17.25 0h7.5c.621 0 1.125.504 1.125 1.125M3.375 8.25c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125m17.25-3.75h-7.5c-.621 0-1.125.504-1.125 1.125m8.625-1.125c.621 0 1.125.504 1.125 1.125v1.5c0 .621-.504 1.125-1.125 1.125m-17.25 0h7.5m-7.5 0c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125M12 10.875v-1.5m0 1.5c0 .621-.504 1.125-1.125 1.125M12 10.875c0 .621.504 1.125 1.125 1.125m-2.25 0c.621 0 1.125.504 1.125 1.125M13.125 12h7.5m-7.5 0c-.621 0-1.125.504-1.125 1.125M20.625 12c.621 0 1.125.504 1.125 1.125v1.5c0 .621-.504 1.125-1.125 1.125m-17.25 0h7.5M12 14.625v-1.5m0 1.5c0 .621-.504 1.125-1.125 1.125M12 14.625c0 .621.504 1.125 1.125 1.125m-2.25 0c.621 0 1.125.504 1.125 1.125m0 1.5v-1.5m0 0c0-.621.504-1.125 1.125-1.125m0 0h7.5" /></svg>
+              Open Sheet
+            </a>
             ${sheetBtnHtml}
             <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-100 text-xs font-semibold">
               <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -1310,7 +1369,7 @@
 
         // Render Navigation Tabs
         const tabs = [
-          { id: 'dashboard', label: 'Grade Matrix (13 Slots)' },
+          { id: 'dashboard', label: `Grade Matrix (${state.slots.length} Slots)` },
           { id: 'compare', label: 'Compare SAT vs. British' },
           { id: 'archives', label: `Archives (${state.archives.length})` },
           { id: 'admin', label: 'HoD Admin' },
@@ -1343,16 +1402,18 @@
         const doAnimate = animateNext;
         animateNext = false;
         const total = state.slots.length;
-        const completed = state.slots.filter((s) => isSlotCompleted(s)).length;
+        const completed = state.slots.filter((s) => isSlotApproved(s)).length;
+        const awaiting = state.slots.filter((s) => isSlotAwaiting(s)).length;
         const drafts = state.slots.filter((s) => getEffectiveStatus(s) === 'Draft Saved').length;
         const overdue = state.slots.filter((s) => getEffectiveStatus(s) === 'Overdue').length;
-        const pending = total - completed;
+        const notStartedCount = state.slots.filter((s) => getEffectiveStatus(s) === 'Not Started').length;
+        const notSubmitted = total - state.slots.filter((s) => isSlotSubmitted(s)).length;
         const pct = total ? Math.round((completed / total) * 100) : 0;
 
         // Track breakdowns
         const groupStats = ['lower', 'middle', 'higher', 'british'].map((k) => {
           const inGroup = state.slots.filter((s) => getSlotGroup(s) === k);
-          return { key: k, total: inGroup.length, done: inGroup.filter((s) => isSlotCompleted(s)).length, ...SLOT_GROUPS[k] };
+          return { key: k, total: inGroup.length, done: inGroup.filter((s) => isSlotApproved(s)).length, ...SLOT_GROUPS[k] };
         });
 
         // Apply filters
@@ -1374,17 +1435,25 @@
              </div>`
           : '';
 
+        const awaitingBannerHtml =
+          state.auth.role === 'admin' && awaiting > 0 && !state.initialSyncPending
+            ? `<div class="mb-5 p-3.5 rounded-xl bg-violet-50 border border-violet-200 text-violet-900 text-xs flex flex-wrap items-center justify-between gap-2">
+                 <div><strong>${awaiting} submission${awaiting > 1 ? 's' : ''} awaiting your approval.</strong> Review each grade, then approve it or request changes.</div>
+                 <button id="btn-filter-awaiting" type="button" class="px-3 py-1 rounded-lg bg-white/80 hover:bg-white border border-violet-300 font-bold text-[11px] transition">Review Now</button>
+               </div>`
+            : '';
+
         const reminderBannerHtml = state.initialSyncPending
           ? `<div class="mb-5 p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 text-xs font-semibold flex items-center gap-2.5">
                <span class="w-2.5 h-2.5 rounded-full bg-sky-500 animate-pulse"></span>
                <span>Checking uploaded data from Google Sheet before calculating department completion...</span>
              </div>`
-          : pending > 0
+          : notSubmitted > 0
             ? `<div class="mb-5 p-3.5 rounded-xl ${
                 overdue > 0 ? 'bg-rose-50 border-rose-200 text-rose-900' : 'bg-amber-50 border-amber-200 text-amber-900'
               } border text-xs flex flex-wrap items-center justify-between gap-2">
                  <div>
-                   <strong>${pending} of ${total} grade-track slots</strong> still need final submission${
+                   <strong>${notSubmitted} of ${total} grade-track slots</strong> still need final submission${
                      overdue > 0 ? ` (${overdue} past the ${formatShortDate(state.settings.cutoffDate)} cutoff)` : ` before ${formatShortDate(state.settings.cutoffDate)}`
                    }.
                  </div>
@@ -1392,9 +1461,13 @@
                    Show Remaining
                  </button>
                </div>`
-            : `<div class="mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold">
-                 All 13 grade-track slots are Completed! Ready to export the Master Packet PDF.
-               </div>`;
+            : awaiting > 0
+              ? `<div class="mb-5 p-3.5 rounded-xl bg-violet-50 border border-violet-200 text-violet-900 text-xs font-semibold">
+                   All ${total} grades are submitted. ${awaiting} still awaiting Head of Department approval.
+                 </div>`
+              : `<div class="mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold">
+                   All ${total} grade-track slots are Approved! Ready to export the Master Packet PDF.
+                 </div>`;
 
         const cardsHtml = filtered.length
           ? filtered
@@ -1432,7 +1505,7 @@
                     : `<div class="mt-2.5 text-[11px] text-slate-400 italic">No sections added yet</div>`;
 
                 return `
-                  <article class="slot-card bg-white border border-parchment-200 border-t-4 ${accentBorder} shadow-sm flex flex-col justify-between p-5" style="--i:${idx}">
+                  <article class="slot-card ${effStatus === 'Approved' ? 'is-approved' : ''} bg-white border border-parchment-200 border-t-4 ${accentBorder} shadow-sm flex flex-col justify-between p-5" style="--i:${idx}">
                     <span class="slot-grade-mark" aria-hidden="true">${slot.grade}</span>
                     <div>
                       <div class="flex items-start justify-between gap-2">
@@ -1452,10 +1525,32 @@
                           <span class="text-slate-500">Updated</span>
                           <span class="text-slate-600">${slot.updatedAt ? escapeHtml(formatDateTime(slot.updatedAt)) : '—'}</span>
                         </div>
+                        ${
+                          effStatus === 'Approved'
+                            ? `<div class="flex items-center justify-between gap-2">
+                                 <span class="text-slate-500">Approved</span>
+                                 <span class="text-emerald-700 font-semibold">${slot.approvedAt ? escapeHtml(formatShortDate(slot.approvedAt)) + ' · ' : ''}${HOD_TITLE}</span>
+                               </div>`
+                            : ''
+                        }
                       </div>
 
                       ${sectionSummaryHtml}
+                      ${
+                        slot.reviewNote && canEdit && normalizeStatus(slot.status) === 'Draft Saved'
+                          ? `<div class="review-note"><strong>HoD feedback:</strong> ${escapeHtml(slot.reviewNote)}</div>`
+                          : ''
+                      }
                     </div>
+
+                    ${
+                      state.auth.role === 'admin' && effStatus === 'Pending Approval'
+                        ? `<div class="mt-4 flex items-center gap-2">
+                             <button data-slot-action="approve" data-slot-id="${slot.id}" type="button" class="flex-1 py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">✓ Approve</button>
+                             <button data-slot-action="changes" data-slot-id="${slot.id}" type="button" class="flex-1 py-2 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold transition">Request Changes</button>
+                           </div>`
+                        : ''
+                    }
 
                     <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
                       <button data-slot-action="preview" data-slot-id="${slot.id}" type="button" class="flex-1 py-2 px-2.5 rounded-xl bg-parchment-100 hover:bg-parchment-200 text-navy-900 text-xs font-semibold transition">
@@ -1490,6 +1585,7 @@
             <span class="count-chip">${filtered.length} / ${total} SLOTS SHOWN</span>
           </div>
           ${lockBannerHtml}
+          ${awaitingBannerHtml}
           ${reminderBannerHtml}
 
           <!-- Progress Overview Cards -->
@@ -1504,13 +1600,14 @@
                     <div class="flex items-center gap-5">
                       <div class="ring" style="--pct:${pct}" role="img" aria-label="${pct} percent complete"><span class="font-academic">${pct}<small>%</small></span></div>
                       <div class="min-w-0 flex-1">
-                        <span class="eyebrow">Department Completion</span>
-                        <div class="font-academic stat-num mt-1.5">${completed}<small>of ${total} slots completed</small></div>
+                        <span class="eyebrow">HoD-Approved Completion</span>
+                        <div class="font-academic stat-num mt-1.5">${completed}<small>of ${total} slots approved</small></div>
                         <div class="flex flex-wrap gap-1.5 mt-3">
-                          <span class="chip chip-done"><i></i>${completed} Completed</span>
+                          <span class="chip chip-done"><i></i>${completed} Approved</span>
+                          <span class="chip chip-await"><i></i>${awaiting} Awaiting Approval</span>
                           <span class="chip chip-draft"><i></i>${drafts} Drafts</span>
                           ${overdue > 0 ? `<span class="chip chip-over"><i></i>${overdue} Overdue</span>` : ''}
-                          <span class="chip chip-todo"><i></i>${pending} Pending</span>
+                          <span class="chip chip-todo"><i></i>${notStartedCount} Not Started</span>
                         </div>
                       </div>
                     </div>
@@ -1518,7 +1615,7 @@
                       ${state.slots
                         .map((sl) => {
                           const es = getEffectiveStatus(sl);
-                          const cls = es === 'Completed' ? 'pip-Completed' : es === 'Draft Saved' ? 'pip-Draft' : es === 'Overdue' ? 'pip-Overdue' : '';
+                          const cls = es === 'Approved' ? 'pip-Approved' : es === 'Pending Approval' ? 'pip-Pending' : es === 'Draft Saved' ? 'pip-Draft' : es === 'Overdue' ? 'pip-Overdue' : '';
                           return `<span class="pip ${cls}" title="${escapeHtml(sl.label)} — ${escapeHtml(es)}"></span>`;
                         })
                         .join('')}
@@ -1533,7 +1630,7 @@
                       <span class="eyebrow" style="color:${g.color}">${escapeHtml(g.short)}</span>
                       <span class="stat-icon" style="color:${g.color}"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" /></svg></span>
                     </div>
-                    <div class="font-academic stat-num mt-3" style="color:${g.color}">${g.done}<small>of ${g.total} slots</small></div>
+                    <div class="font-academic stat-num mt-3" style="color:${g.color}">${g.done}<small>of ${g.total} approved</small></div>
                     <div class="mini-bar"><div style="width:${g.total ? (g.done / g.total) * 100 : 0}%;background:${g.grad}"></div></div>
                     <span class="text-[11px] text-slate-500 mt-2 font-semibold">${escapeHtml(g.full)}</span>
                   </div>`
@@ -1547,7 +1644,7 @@
           <section class="bg-white rounded-2xl border border-parchment-200 shadow-sm p-4 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <!-- Track Pills -->
             <div class="flex flex-wrap items-center gap-1.5">
-              ${[['All', 'All Tracks (13)'], ['lower', SLOT_GROUPS.lower.short], ['middle', SLOT_GROUPS.middle.short], ['higher', SLOT_GROUPS.higher.short], ['british', SLOT_GROUPS.british.short]]
+              ${[['All', `All Tracks (${state.slots.length})`], ['lower', SLOT_GROUPS.lower.short], ['middle', SLOT_GROUPS.middle.short], ['higher', SLOT_GROUPS.higher.short], ['british', SLOT_GROUPS.british.short]]
                 .map(([tr, trLabel]) => {
                   const active = state.filters.track === tr;
                   return `<button data-filter-track="${tr}" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
@@ -1567,7 +1664,7 @@
               </select>
 
               <select id="filter-status" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-navy-700 focus:outline-none">
-                ${['All', 'Completed', 'Draft Saved', 'Not Started', 'Overdue']
+                ${['All', 'Approved', 'Pending Approval', 'Draft Saved', 'Not Started', 'Overdue']
                   .map((st) => `<option value="${st}" ${state.filters.status === st ? 'selected' : ''}>${st === 'All' ? 'All Statuses' : st}</option>`)
                   .join('')}
               </select>
@@ -1611,6 +1708,14 @@
           }
         });
 
+        const btnAwaiting = document.getElementById('btn-filter-awaiting');
+        if (btnAwaiting) {
+          btnAwaiting.addEventListener('click', () => {
+            state.filters = { track: 'All', grade: 'All', status: 'Pending Approval', search: '' };
+            renderDashboardView();
+          });
+        }
+
         const btnPending = document.getElementById('btn-filter-pending');
         if (btnPending) {
           btnPending.addEventListener('click', () => {
@@ -1639,6 +1744,10 @@
 
             if (action === 'preview') {
               openPreviewModal(slot);
+            } else if (action === 'approve') {
+              approveSlot(slot);
+            } else if (action === 'changes') {
+              openRequestChangesModal(slot);
             } else if (action === 'pdf') {
               printSlotsToPdf([slot]);
             } else if (action === 'edit') {
@@ -1659,7 +1768,7 @@
         const main = document.getElementById('main-content');
         const g = state.compareGrade;
         const satSlot = state.slots.find((s) => s.grade === g && s.track === 'SAT');
-        const britSlot = state.slots.find((s) => s.grade === g && s.track === 'British');
+        const britSlots = state.slots.filter((s) => s.grade === g && s.track === 'British');
 
         main.innerHTML = `
           <div class="bg-white rounded-2xl border border-parchment-200 shadow-sm p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -1685,7 +1794,7 @@
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            ${[satSlot, britSlot]
+            ${[satSlot, ...britSlots]
               .filter(Boolean)
               .map(
                 (slot) => `
@@ -1715,7 +1824,7 @@
         });
 
         document.getElementById('btn-print-pair').addEventListener('click', () => {
-          const pair = [satSlot, britSlot].filter(Boolean);
+          const pair = [satSlot, ...britSlots].filter(Boolean);
           printSlotsToPdf(pair, `Grade ${g} — SAT vs. British Comparison Packet`);
         });
       }
@@ -1733,7 +1842,7 @@
                   <div>
                     <h3 class="font-academic text-base font-bold text-navy-900">${escapeHtml(arc.name)}</h3>
                     <p class="text-xs text-slate-500 mt-1">
-                      Archived on ${escapeHtml(formatDateTime(arc.archivedAt))} · <strong>${arc.completedCount} / ${arc.totalCount}</strong> Completed
+                      Archived on ${escapeHtml(formatDateTime(arc.archivedAt))} · <strong>${arc.completedCount} / ${arc.totalCount}</strong> Approved
                     </p>
                   </div>
                   <div class="flex items-center gap-2">
@@ -1844,7 +1953,13 @@
                 <td class="py-2.5 px-4 text-xs text-slate-600">${escapeHtml(slot.leader)}</td>
                 <td class="py-2.5 px-4 text-right whitespace-nowrap space-x-1.5">
                   ${
-                    slot.status === 'Completed'
+                    slot.status === 'Pending Approval'
+                      ? `<button data-admin-approve="${slot.id}" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Approve</button>
+                         <button data-admin-changes="${slot.id}" type="button" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 text-amber-800 border border-amber-300 text-xs font-semibold">Request Changes</button>`
+                      : ''
+                  }
+                  ${
+                    slot.status === 'Approved' || slot.status === 'Pending Approval'
                       ? `<button data-admin-reopen="${slot.id}" type="button" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold">Reopen</button>`
                       : ''
                   }
@@ -1939,8 +2054,8 @@
             <!-- Slot Override Table -->
             <section class="bg-white rounded-2xl border border-parchment-200 shadow-sm overflow-hidden">
               <div class="px-6 py-4 border-b border-parchment-200 bg-parchment-50">
-                <h2 class="font-academic text-base font-bold text-navy-900">All 13 Grade-Track Slots (HoD Override)</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Edit any slot directly or reopen a Completed slot so a leader can revise it.</p>
+                <h2 class="font-academic text-base font-bold text-navy-900">All ${state.slots.length} Grade-Track Slots (HoD Override)</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Approve submissions, request changes, edit any slot directly, or reopen a submitted slot so a leader can revise it.</p>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
@@ -2091,10 +2206,27 @@
               }
             } else {
               const slot = state.slots.find((s) => s.id === slotId);
-              if (slot) slot.status = 'Draft Saved';
+              if (slot) {
+                slot.status = 'Draft Saved';
+                slot.approvedBy = '';
+                slot.approvedAt = null;
+              }
             }
             showToast('Reopened grade slot to Draft Saved.', 'warning');
             renderApp();
+          });
+        });
+
+        main.querySelectorAll('[data-admin-approve]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const sl = state.slots.find((x) => x.id === btn.getAttribute('data-admin-approve'));
+            if (sl) approveSlot(sl);
+          });
+        });
+        main.querySelectorAll('[data-admin-changes]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const sl = state.slots.find((x) => x.id === btn.getAttribute('data-admin-changes'));
+            if (sl) openRequestChangesModal(sl);
           });
         });
 
@@ -2289,6 +2421,81 @@
       }
 
       /* --- Preview Modal --- */
+      /* --- HoD approval actions --- */
+      async function approveSlot(slot) {
+        if (state.auth.role !== 'admin') return;
+        if (isConnectedToSheet()) {
+          try {
+            const res = await apiPost({
+              action: 'approveSlot',
+              username: state.auth.username,
+              password: state.auth.password,
+              slotId: slot.id,
+            });
+            applyServerData(res.data);
+          } catch (err) {
+            showToast('Approval failed: ' + err.message, 'error');
+            return;
+          }
+        } else {
+          slot.status = 'Approved';
+          slot.approvedBy = state.auth.fullName || HOD_TITLE;
+          slot.approvedAt = new Date().toISOString();
+          slot.reviewNote = '';
+        }
+        closeModal();
+        showToast(`${slot.label} approved.`, 'success');
+        renderApp();
+      }
+
+      function openRequestChangesModal(slot) {
+        openModal(
+          `
+          <div class="px-5 py-4 border-b border-parchment-200 bg-parchment-50 flex items-center justify-between">
+            <h3 class="font-academic text-base font-bold text-navy-900">Request Changes — ${escapeHtml(slot.label)}</h3>
+            <button id="m-close" type="button" class="text-slate-400 hover:text-navy-900 font-bold text-lg leading-none">&times;</button>
+          </div>
+          <div class="p-5 space-y-3 text-xs">
+            <p class="text-slate-600 leading-relaxed">The grade returns to <strong>Draft Saved</strong> so ${escapeHtml(slot.leader || 'the leader')} can revise and resubmit. Your note appears on their card and editor.</p>
+            <textarea id="rc-note" rows="4" placeholder="What needs to be fixed? e.g. Add page numbers for Grammar; Writing topics are missing." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"></textarea>
+            <div class="flex justify-end gap-2">
+              <button id="rc-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Cancel</button>
+              <button id="rc-send" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-navy-950 font-bold">Send Back for Changes</button>
+            </div>
+          </div>
+        `,
+          'max-w-lg'
+        );
+        document.getElementById('m-close').addEventListener('click', closeModal);
+        document.getElementById('rc-cancel').addEventListener('click', closeModal);
+        document.getElementById('rc-send').addEventListener('click', async () => {
+          const note = document.getElementById('rc-note').value.trim();
+          if (isConnectedToSheet()) {
+            try {
+              const res = await apiPost({
+                action: 'requestChanges',
+                username: state.auth.username,
+                password: state.auth.password,
+                slotId: slot.id,
+                note,
+              });
+              applyServerData(res.data);
+            } catch (err) {
+              showToast('Request failed: ' + err.message, 'error');
+              return;
+            }
+          } else {
+            slot.status = 'Draft Saved';
+            slot.approvedBy = '';
+            slot.approvedAt = null;
+            slot.reviewNote = note;
+          }
+          closeModal();
+          showToast(`${slot.label} sent back for changes.`, 'warning');
+          renderApp();
+        });
+      }
+
       function openPreviewModal(slot) {
         openModal(
           `
@@ -2299,6 +2506,12 @@
               ${getStatusBadgeHtml(getEffectiveStatus(slot))}
             </div>
             <div class="flex items-center gap-2">
+              ${
+                state.auth.role === 'admin' && getEffectiveStatus(slot) === 'Pending Approval'
+                  ? `<button id="prev-approve-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">✓ Approve</button>
+                     <button id="prev-changes-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold">Request Changes</button>`
+                  : ''
+              }
               <button id="prev-pdf-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-600 text-navy-950 text-xs font-bold">
                 Print / Save PDF
               </button>
@@ -2316,6 +2529,10 @@
 
         document.getElementById('m-close').addEventListener('click', closeModal);
         document.getElementById('prev-pdf-btn').addEventListener('click', () => printSlotsToPdf([slot]));
+        const pvApprove = document.getElementById('prev-approve-btn');
+        if (pvApprove) pvApprove.addEventListener('click', () => approveSlot(slot));
+        const pvChanges = document.getElementById('prev-changes-btn');
+        if (pvChanges) pvChanges.addEventListener('click', () => openRequestChangesModal(slot));
       }
 
       /* --- Master Packet PDF Modal --- */
@@ -2333,7 +2550,7 @@
             <div>
               <label class="block font-bold text-slate-700 mb-1.5">Select Track / Scope</label>
               <select id="pkt-scope" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-navy-700 focus:outline-none">
-                <option value="All">All 13 Grade-Track Slots (Grades 4–12)</option>
+                <option value="All">All ${state.slots.length} Grade-Track Slots (Grades 4–12)</option>
                 <option value="lower">Lower School Only (Grades 4–6)</option>
                 <option value="middle">Middle School Only (Grades 7–9)</option>
                 <option value="higher">Higher SAT Only (Grades 10–12)</option>
@@ -2342,7 +2559,7 @@
             </div>
             <label class="flex items-center gap-2 cursor-pointer select-none">
               <input id="pkt-only-done" type="checkbox" checked class="rounded text-navy-900 focus:ring-navy-700" />
-              <span class="font-semibold text-slate-700">Include only <strong>Completed</strong> grades (skip blank / drafts)</span>
+              <span class="font-semibold text-slate-700">Include only <strong>Approved</strong> grades (skip drafts &amp; unapproved)</span>
             </label>
             <div class="flex justify-end gap-2 pt-2">
               <button id="pkt-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Cancel</button>
@@ -2359,7 +2576,7 @@
           const scope = document.getElementById('pkt-scope').value;
           const onlyDone = document.getElementById('pkt-only-done').checked;
           let list = state.slots.filter((s) => (scope === 'All' ? true : getSlotGroup(s) === scope));
-          if (onlyDone) list = list.filter((s) => s.status === 'Completed');
+          if (onlyDone) list = list.filter((s) => s.status === 'Approved');
           if (!list.length) {
             showToast('No matching grades found for this packet.', 'warning');
             return;
@@ -2386,7 +2603,7 @@
             </div>
             <label class="flex items-start gap-2 cursor-pointer select-none p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
               <input id="arc-reset" type="checkbox" class="mt-0.5 rounded text-navy-900" />
-              <span><strong>Reset all 13 active slots to "Not Started"</strong> after archiving so the next exam cycle starts clean.</span>
+              <span><strong>Reset all ${state.slots.length} active slots to "Not Started"</strong> after archiving so the next exam cycle starts clean.</span>
             </label>
             <div class="flex justify-end gap-2 pt-2">
               <button id="arc-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Cancel</button>
@@ -2418,7 +2635,7 @@
               return;
             }
           } else {
-            const doneCount = state.slots.filter((s) => s.status === 'Completed').length;
+            const doneCount = state.slots.filter((s) => s.status === 'Approved').length;
             state.archives.unshift({
               id: 'arc-' + Date.now(),
               name: label,
@@ -2432,6 +2649,9 @@
                 s.status = 'Not Started';
                 s.updatedAt = null;
                 s.html = '';
+                s.approvedBy = '';
+                s.approvedAt = null;
+                s.reviewNote = '';
               });
               state.settings.submissionsLocked = false;
             }
@@ -2526,7 +2746,7 @@
         if (!slot) return;
 
         const isAdmin = state.auth.role === 'admin';
-        const isLockedForLeader = !isAdmin && (state.settings.submissionsLocked || slot.status === 'Completed');
+        const isLockedForLeader = !isAdmin && (state.settings.submissionsLocked || slot.status === 'Approved' || slot.status === 'Pending Approval');
 
         // Multi-slot switcher (for HoD Admin or leaders with 2+ grades like Abul Hassan)
         const editableSlots = isAdmin
@@ -2577,9 +2797,17 @@
                    ${
                      state.settings.submissionsLocked
                        ? 'Submissions are locked by the Head of Department. Read-only view.'
-                       : 'This grade is already Submitted / Completed. Ask the Head of Department to reopen it if edits are needed.'
+                       : slot.status === 'Approved'
+                         ? 'This grade has been Approved by the Head of Department. Read-only. Ask the HoD to reopen it if edits are needed.'
+                         : 'Submitted and awaiting Head of Department approval. Read-only unless the HoD requests changes.'
                    }
                  </div>`
+              : ''
+          }
+
+          ${
+            !isLockedForLeader && slot.reviewNote && normalizeStatus(slot.status) === 'Draft Saved'
+              ? `<div class="px-5 py-2.5 bg-rose-50 border-b border-rose-200 text-rose-900 text-xs"><strong>Changes requested by the HoD:</strong> ${escapeHtml(slot.reviewNote)}</div>`
               : ''
           }
 
@@ -2684,7 +2912,7 @@
                        Save Draft
                      </button>
                      <button id="ed-submit-final" type="button" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition">
-                       Submit as Completed
+                       ${isAdmin ? 'Save &amp; Approve' : 'Submit for HoD Approval'}
                      </button>
                    </div>`
                 : `<span class="text-xs font-semibold text-slate-500">Read-only mode</span>`
@@ -2922,7 +3150,7 @@
             return;
           }
 
-          if (targetStatus === 'Completed') {
+          if (targetStatus === 'Pending Approval' || targetStatus === 'Approved') {
             if (!term || !leader || !finalHtml || finalHtml.trim().length <= 20) {
               showToast('Please complete all required fields and add material before submitting.', 'error');
               return;
@@ -2962,6 +3190,9 @@
             slot.examType = examType;
             slot.html = finalHtml;
             slot.updatedAt = nowIso;
+            slot.approvedBy = targetStatus === 'Approved' ? state.auth.fullName || HOD_TITLE : '';
+            slot.approvedAt = targetStatus === 'Approved' ? nowIso : null;
+            if (targetStatus !== 'Draft Saved') slot.reviewNote = '';
             slot.history = slot.history || [];
             slot.history.unshift({
               id: 'v-' + Date.now(),
@@ -2977,9 +3208,11 @@
 
           closeModal();
           showToast(
-            targetStatus === 'Completed'
-              ? `${slot.label} submitted as Completed!`
-              : `${slot.label} draft saved.`,
+            targetStatus === 'Approved'
+              ? `${slot.label} saved and approved.`
+              : targetStatus === 'Pending Approval'
+                ? `${slot.label} submitted. Awaiting HoD approval.`
+                : `${slot.label} draft saved.`,
             'success'
           );
           renderApp();
@@ -2989,7 +3222,7 @@
         if (btnDraft) btnDraft.addEventListener('click', () => saveSlotWithStatus('Draft Saved'));
 
         const btnFinal = document.getElementById('ed-submit-final');
-        if (btnFinal) btnFinal.addEventListener('click', () => saveSlotWithStatus('Completed'));
+        if (btnFinal) btnFinal.addEventListener('click', () => saveSlotWithStatus(isAdmin ? 'Approved' : 'Pending Approval'));
       }
 
       /* -----------------------------------------------------------------------
