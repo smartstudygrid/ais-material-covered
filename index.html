@@ -649,6 +649,26 @@
         }, 3600);
       }
 
+      async function copyTextToClipboard(text, successMsg) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          showToast(successMsg || 'Copied to clipboard!', 'success');
+        } catch (err) {
+          showToast('Could not copy automatically. Please copy manually.', 'error');
+        }
+      }
+
       /* -----------------------------------------------------------------------
          3. ENGLISH SECTIONS BUILDER (7 TOGGLEABLE SECTIONS + OPTIONAL NOTES)
          Spelling, Literature, Vocabulary, Grammar, Writing, Reading, Listening
@@ -880,7 +900,7 @@
       }
 
       /* -----------------------------------------------------------------------
-         4. INITIAL ROSTER, 13-SLOT MATRIX & SAMPLE DATA
+         4. INITIAL ROSTER, 14-SLOT MATRIX & SAMPLE DATA
          ----------------------------------------------------------------------- */
       function createInitialUsers() {
         return [
@@ -986,9 +1006,10 @@
          5. APPLICATION STATE
          ----------------------------------------------------------------------- */
       const state = {
-        activeTab: 'dashboard', // 'dashboard' | 'compare' | 'archives' | 'admin'
+        activeTab: 'dashboard', // 'my-grades' | 'dashboard' | 'compare' | 'archives' | 'admin'
         syncing: false,
         initialSyncPending: isConnectedToSheet(),
+        guestPromptDismissed: false,
         settings: {
           schoolName: 'Boys Section — English Department',
           academicTerm: '2026–2027 · Semester 1',
@@ -1328,7 +1349,7 @@
               ${escapeHtml(state.auth.fullName)} (${escapeHtml(assignedLabels)})
             </span>
             <button id="btn-open-my-editor" type="button" class="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-600 text-navy-950 text-xs font-bold transition">
-              My Grade Editor
+              ${state.auth.allowedSlots.length > 1 ? 'Select Grade to Edit' : 'My Grade Editor'}
             </button>
             <button id="btn-logout" type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition">
               Sign Out
@@ -1348,13 +1369,13 @@
         if (btnSheet) btnSheet.addEventListener('click', () => openSheetConfigModal());
 
         const btnLogin = document.getElementById('btn-leader-login');
-        if (btnLogin) btnLogin.addEventListener('click', () => openSignInModal());
+        if (btnLogin) btnLogin.addEventListener('click', () => openSignInModal(null, '', true));
 
         const btnLogout = document.getElementById('btn-logout');
         if (btnLogout) {
           btnLogout.addEventListener('click', () => {
             state.auth = { role: 'viewer', username: null, password: null, fullName: null, allowedSlots: [] };
-            if (state.activeTab === 'admin') state.activeTab = 'dashboard';
+            if (state.activeTab === 'admin' || state.activeTab === 'my-grades') state.activeTab = 'dashboard';
             showToast('Signed out. Returned to View Mode.', 'info');
             renderApp();
           });
@@ -1363,17 +1384,21 @@
         const btnMyEd = document.getElementById('btn-open-my-editor');
         if (btnMyEd) {
           btnMyEd.addEventListener('click', () => {
-            if (state.auth.allowedSlots.length > 0) openEditorModal(state.auth.allowedSlots[0]);
+            openLeaderEditorOrPicker();
           });
         }
 
         // Render Navigation Tabs
-        const tabs = [
-          { id: 'dashboard', label: `Grade Matrix (${state.slots.length} Slots)` },
+        const tabs = [];
+        if (state.auth.role === 'leader') {
+          tabs.push({ id: 'my-grades', label: `My Grades (${state.auth.allowedSlots.length})` });
+        }
+        tabs.push(
+          { id: 'dashboard', label: `All Grades (${state.slots.length})` },
           { id: 'compare', label: 'Compare SAT vs. British' },
           { id: 'archives', label: `Archives (${state.archives.length})` },
-          { id: 'admin', label: 'HoD Admin' },
-        ];
+          { id: 'admin', label: 'HoD Admin' }
+        );
         const navContainer = document.getElementById('nav-tab-buttons');
         navContainer.innerHTML = tabs
           .map((t) => {
@@ -1395,8 +1420,190 @@
       }
 
       /* -----------------------------------------------------------------------
-         8. DASHBOARD VIEW (13-SLOT GRADE MATRIX)
+         8. DASHBOARD VIEW (14-SLOT GRADE MATRIX) & MY GRADES VIEW
          ----------------------------------------------------------------------- */
+      function buildSlotCardHtml(slot, idx, allowEditAction) {
+        const effStatus = getEffectiveStatus(slot);
+        const canEdit = allowEditAction && canUserEditSlot(slot.id);
+        const leaderName = (slot.leader || '').trim();
+        const leaderInitials = leaderName
+          ? leaderName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
+          : '?';
+        const accentBorder =
+          slot.track === 'SAT'
+            ? 'border-t-emerald-600'
+            : slot.track === 'British'
+              ? 'border-t-rose-700'
+              : 'border-t-navy-800';
+
+        // Detect included English section pills if structured
+        const parsed = parseEnglishSectionsFromHtml(slot.html, slot);
+        const activeSections = parsed.isStructured
+          ? parsed.items.filter((i) => i.enabled && i.key !== 'notes')
+          : [];
+
+        const sectionSummaryHtml = activeSections.length
+          ? `<div class="flex flex-wrap gap-1 mt-2.5">
+              ${activeSections
+                .map(
+                  (sec) =>
+                    `<span class="section-chip" style="background:${sec.bgTint};color:${sec.accent};border-color:${sec.accent}33">${escapeHtml(sec.label)}</span>`
+                )
+                .join('')}
+             </div>`
+          : slot.html
+            ? `<div class="mt-2.5 text-[11px] text-slate-500 italic">Custom HTML content uploaded</div>`
+            : `<div class="mt-2.5 text-[11px] text-slate-400 italic">No sections added yet</div>`;
+
+        return `
+          <article class="slot-card ${effStatus === 'Approved' ? 'is-approved' : ''} bg-white border border-parchment-200 border-t-4 ${accentBorder} shadow-sm flex flex-col justify-between p-5" style="--i:${idx}">
+            <span class="slot-grade-mark" aria-hidden="true">${slot.grade}</span>
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-academic text-base font-bold text-navy-900">${escapeHtml(slot.label)}</h3>
+                  <div class="mt-1">${getTrackBadgeHtml(slot)}</div>
+                </div>
+                ${getStatusBadgeHtml(effStatus)}
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 space-y-1 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-500">Leader</span>
+                  <span class="font-semibold text-slate-800 text-right inline-flex items-center gap-2"><span class="leader-avatar">${escapeHtml(leaderInitials)}</span>${escapeHtml(slot.leader || 'Unassigned')}</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-500">Updated</span>
+                  <span class="text-slate-600">${slot.updatedAt ? escapeHtml(formatDateTime(slot.updatedAt)) : '—'}</span>
+                </div>
+                ${
+                  effStatus === 'Approved'
+                    ? `<div class="flex items-center justify-between gap-2">
+                         <span class="text-slate-500">Approved</span>
+                         <span class="text-emerald-700 font-semibold">${slot.approvedAt ? escapeHtml(formatShortDate(slot.approvedAt)) + ' · ' : ''}${HOD_TITLE}</span>
+                       </div>`
+                    : ''
+                }
+              </div>
+
+              ${sectionSummaryHtml}
+              ${
+                slot.reviewNote && canUserEditSlot(slot.id) && normalizeStatus(slot.status) === 'Draft Saved'
+                  ? `<div class="review-note"><strong>HoD feedback:</strong> ${escapeHtml(slot.reviewNote)}</div>`
+                  : ''
+              }
+            </div>
+
+            ${
+              state.auth.role === 'admin' && effStatus === 'Pending Approval'
+                ? `<div class="mt-4 flex items-center gap-2">
+                     <button data-slot-action="approve" data-slot-id="${slot.id}" type="button" class="flex-1 py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">✓ Approve</button>
+                     <button data-slot-action="changes" data-slot-id="${slot.id}" type="button" class="flex-1 py-2 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold transition">Request Changes</button>
+                   </div>`
+                : ''
+            }
+
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
+              <button data-slot-action="preview" data-slot-id="${slot.id}" type="button" class="flex-1 py-2 px-2.5 rounded-xl bg-parchment-100 hover:bg-parchment-200 text-navy-900 text-xs font-semibold transition">
+                Preview
+              </button>
+              <button data-slot-action="pdf" data-slot-id="${slot.id}" type="button" class="py-2 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition" title="Export Standardized PDF">
+                PDF
+              </button>
+              ${
+                canEdit
+                  ? `<button data-slot-action="edit" data-slot-id="${slot.id}" type="button" class="flex-1 py-2 px-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition">
+                       Edit
+                     </button>`
+                  : ''
+              }
+            </div>
+          </article>
+        `;
+      }
+
+      function bindSlotCardActions(container) {
+        container.querySelectorAll('[data-slot-action]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const action = btn.getAttribute('data-slot-action');
+            const slotId = btn.getAttribute('data-slot-id');
+            const slot = state.slots.find((s) => s.id === slotId);
+            if (!slot) return;
+
+            if (action === 'preview') {
+              openPreviewModal(slot);
+            } else if (action === 'approve') {
+              approveSlot(slot);
+            } else if (action === 'changes') {
+              openRequestChangesModal(slot);
+            } else if (action === 'pdf') {
+              printSlotsToPdf([slot]);
+            } else if (action === 'edit') {
+              if (canUserEditSlot(slot.id)) {
+                openEditorModal(slot.id);
+              } else {
+                openSignInModal(slot.id);
+              }
+            }
+          });
+        });
+      }
+
+      function renderMyGradesView() {
+        const main = document.getElementById('main-content');
+        const doAnimate = animateNext;
+        animateNext = false;
+
+        if (state.auth.role !== 'leader') {
+          state.activeTab = 'dashboard';
+          renderDashboardView();
+          return;
+        }
+
+        const mySlots = state.slots.filter((s) => state.auth.allowedSlots.includes(s.id));
+        const cardsHtml = mySlots.length
+          ? mySlots.map((slot, idx) => buildSlotCardHtml(slot, idx, true)).join('')
+          : `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-600">
+               No grade slots are currently assigned to your account. Please contact the Head of Department.
+             </div>`;
+
+        main.innerHTML = `
+          <div class="page-head">
+            <div>
+              <span class="eyebrow">Assigned Workspace · ${escapeHtml(state.auth.fullName)}</span>
+              <h2 class="font-academic">My assigned <em>grades</em></h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="count-chip">${mySlots.length} ASSIGNED ${mySlots.length === 1 ? 'GRADE' : 'GRADES'}</span>
+              <button id="btn-view-all-grades" type="button" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-parchment-100 border border-parchment-200 text-navy-900 text-xs font-semibold transition">
+                View All Grades (Read-Only) &rarr;
+              </button>
+            </div>
+          </div>
+
+          ${
+            state.settings.submissionsLocked
+              ? `<div class="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+                   Submissions are currently locked by the Head of Department. You can preview or export your grades below.
+                 </div>`
+              : `<div class="mb-5 p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 text-xs flex flex-wrap items-center justify-between gap-2">
+                   <span>Click <strong>Edit</strong> on any of your assigned grade cards below to add or update material covered. To browse other grades in view-only mode, switch to the <strong>All Grades</strong> tab.</span>
+                 </div>`
+          }
+
+          <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 ${doAnimate ? 'stagger' : ''}">
+            ${cardsHtml}
+          </section>
+        `;
+
+        document.getElementById('btn-view-all-grades').addEventListener('click', () => {
+          state.activeTab = 'dashboard';
+          renderApp();
+        });
+
+        bindSlotCardActions(main);
+      }
+
       function renderDashboardView() {
         const main = document.getElementById('main-content');
         const doAnimate = animateNext;
@@ -1469,108 +1676,11 @@
                    All ${total} grade-track slots are Approved! Ready to export the Master Packet PDF.
                  </div>`;
 
+        // In "All Grades" tab, HoD Admin can edit any grade; leaders & guests view only
+        const allowEditInAllGrades = state.auth.role === 'admin';
+
         const cardsHtml = filtered.length
-          ? filtered
-              .map((slot, idx) => {
-                const effStatus = getEffectiveStatus(slot);
-                const canEdit = canUserEditSlot(slot.id);
-                const leaderName = (slot.leader || '').trim();
-                const leaderInitials = leaderName
-                  ? leaderName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
-                  : '?';
-                const accentBorder =
-                  slot.track === 'SAT'
-                    ? 'border-t-emerald-600'
-                    : slot.track === 'British'
-                      ? 'border-t-rose-700'
-                      : 'border-t-navy-800';
-
-                // Detect included English section pills if structured
-                const parsed = parseEnglishSectionsFromHtml(slot.html, slot);
-                const activeSections = parsed.isStructured
-                  ? parsed.items.filter((i) => i.enabled && i.key !== 'notes')
-                  : [];
-
-                const sectionSummaryHtml = activeSections.length
-                  ? `<div class="flex flex-wrap gap-1 mt-2.5">
-                      ${activeSections
-                        .map(
-                          (sec) =>
-                            `<span class="section-chip" style="background:${sec.bgTint};color:${sec.accent};border-color:${sec.accent}33">${escapeHtml(sec.label)}</span>`
-                        )
-                        .join('')}
-                     </div>`
-                  : slot.html
-                    ? `<div class="mt-2.5 text-[11px] text-slate-500 italic">Custom HTML content uploaded</div>`
-                    : `<div class="mt-2.5 text-[11px] text-slate-400 italic">No sections added yet</div>`;
-
-                return `
-                  <article class="slot-card ${effStatus === 'Approved' ? 'is-approved' : ''} bg-white border border-parchment-200 border-t-4 ${accentBorder} shadow-sm flex flex-col justify-between p-5" style="--i:${idx}">
-                    <span class="slot-grade-mark" aria-hidden="true">${slot.grade}</span>
-                    <div>
-                      <div class="flex items-start justify-between gap-2">
-                        <div>
-                          <h3 class="font-academic text-base font-bold text-navy-900">${escapeHtml(slot.label)}</h3>
-                          <div class="mt-1">${getTrackBadgeHtml(slot)}</div>
-                        </div>
-                        ${getStatusBadgeHtml(effStatus)}
-                      </div>
-
-                      <div class="mt-4 pt-3 border-t border-slate-100 space-y-1 text-xs">
-                        <div class="flex items-center justify-between gap-2">
-                          <span class="text-slate-500">Leader</span>
-                          <span class="font-semibold text-slate-800 text-right inline-flex items-center gap-2"><span class="leader-avatar">${escapeHtml(leaderInitials)}</span>${escapeHtml(slot.leader || 'Unassigned')}</span>
-                        </div>
-                        <div class="flex items-center justify-between gap-2">
-                          <span class="text-slate-500">Updated</span>
-                          <span class="text-slate-600">${slot.updatedAt ? escapeHtml(formatDateTime(slot.updatedAt)) : '—'}</span>
-                        </div>
-                        ${
-                          effStatus === 'Approved'
-                            ? `<div class="flex items-center justify-between gap-2">
-                                 <span class="text-slate-500">Approved</span>
-                                 <span class="text-emerald-700 font-semibold">${slot.approvedAt ? escapeHtml(formatShortDate(slot.approvedAt)) + ' · ' : ''}${HOD_TITLE}</span>
-                               </div>`
-                            : ''
-                        }
-                      </div>
-
-                      ${sectionSummaryHtml}
-                      ${
-                        slot.reviewNote && canEdit && normalizeStatus(slot.status) === 'Draft Saved'
-                          ? `<div class="review-note"><strong>HoD feedback:</strong> ${escapeHtml(slot.reviewNote)}</div>`
-                          : ''
-                      }
-                    </div>
-
-                    ${
-                      state.auth.role === 'admin' && effStatus === 'Pending Approval'
-                        ? `<div class="mt-4 flex items-center gap-2">
-                             <button data-slot-action="approve" data-slot-id="${slot.id}" type="button" class="flex-1 py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">✓ Approve</button>
-                             <button data-slot-action="changes" data-slot-id="${slot.id}" type="button" class="flex-1 py-2 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold transition">Request Changes</button>
-                           </div>`
-                        : ''
-                    }
-
-                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
-                      <button data-slot-action="preview" data-slot-id="${slot.id}" type="button" class="flex-1 py-2 px-2.5 rounded-xl bg-parchment-100 hover:bg-parchment-200 text-navy-900 text-xs font-semibold transition">
-                        Preview
-                      </button>
-                      <button data-slot-action="pdf" data-slot-id="${slot.id}" type="button" class="py-2 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition" title="Export Standardized PDF">
-                        PDF
-                      </button>
-                      <button data-slot-action="edit" data-slot-id="${slot.id}" type="button" class="flex-1 py-2 px-2.5 rounded-xl ${
-                        canEdit
-                          ? 'bg-navy-900 hover:bg-navy-800 text-white'
-                          : 'bg-white hover:bg-navy-900 hover:text-white border border-navy-900/20 text-navy-900'
-                      } text-xs font-semibold transition">
-                        ${canEdit ? 'Edit' : 'Sign In'}
-                      </button>
-                    </div>
-                  </article>
-                `;
-              })
-              .join('')
+          ? filtered.map((slot, idx) => buildSlotCardHtml(slot, idx, allowEditInAllGrades)).join('')
           : `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
                <p class="text-sm font-semibold text-slate-700">No grade slots match your current filters.</p>
                <button id="btn-reset-filters" type="button" class="mt-3 px-4 py-2 rounded-xl bg-navy-900 text-white text-xs font-semibold">Reset Filters</button>
@@ -1582,7 +1692,16 @@
               <span class="eyebrow">Overview · ${escapeHtml(state.settings.academicTerm)}</span>
               <h2 class="font-academic">Material covered, <em>grade by grade</em></h2>
             </div>
-            <span class="count-chip">${filtered.length} / ${total} SLOTS SHOWN</span>
+            <div class="flex items-center gap-2">
+              ${
+                state.auth.role === 'leader'
+                  ? `<button id="btn-back-my-grades" type="button" class="px-3.5 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition">
+                       &larr; Go to My Grades to Edit
+                     </button>`
+                  : ''
+              }
+              <span class="count-chip">${filtered.length} / ${total} SLOTS SHOWN · ${allowEditInAllGrades ? 'ADMIN MODE' : 'VIEW ONLY'}</span>
+            </div>
           </div>
           ${lockBannerHtml}
           ${awaitingBannerHtml}
@@ -1673,7 +1792,7 @@
             </div>
           </section>
 
-          <!-- 13-Slot Cards Grid -->
+          <!-- 14-Slot Cards Grid -->
           <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 ${doAnimate ? 'stagger' : ''}">
             ${cardsHtml}
           </section>
@@ -1734,31 +1853,16 @@
           });
         }
 
-        // Bind Slot Card Actions
-        main.querySelectorAll('[data-slot-action]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const action = btn.getAttribute('data-slot-action');
-            const slotId = btn.getAttribute('data-slot-id');
-            const slot = state.slots.find((s) => s.id === slotId);
-            if (!slot) return;
-
-            if (action === 'preview') {
-              openPreviewModal(slot);
-            } else if (action === 'approve') {
-              approveSlot(slot);
-            } else if (action === 'changes') {
-              openRequestChangesModal(slot);
-            } else if (action === 'pdf') {
-              printSlotsToPdf([slot]);
-            } else if (action === 'edit') {
-              if (canUserEditSlot(slot.id)) {
-                openEditorModal(slot.id);
-              } else {
-                openSignInModal(slot.id);
-              }
-            }
+        const btnBackMyGrades = document.getElementById('btn-back-my-grades');
+        if (btnBackMyGrades) {
+          btnBackMyGrades.addEventListener('click', () => {
+            state.activeTab = 'my-grades';
+            renderApp();
           });
-        });
+        }
+
+        // Bind Slot Card Actions
+        bindSlotCardActions(main);
       }
 
       /* -----------------------------------------------------------------------
@@ -1889,6 +1993,24 @@
       /* -----------------------------------------------------------------------
          11. HEAD OF DEPARTMENT ADMIN VIEW
          ----------------------------------------------------------------------- */
+      function formatUserCredentialsMessage(u) {
+        const assigned = u.allowedSlots.includes('ALL')
+          ? 'All Grades (HoD Admin)'
+          : u.allowedSlots
+              .map((id) => {
+                const s = state.slots.find((x) => x.id === id);
+                return s ? s.label : id;
+              })
+              .join(' & ');
+        return [
+          'English Dept — Material Covered Portal',
+          `Teacher: ${u.fullName}`,
+          `Assigned Grade(s): ${assigned || 'None'}`,
+          `Username: ${u.username}`,
+          `Password: ${u.password}`,
+        ].join('\n');
+      }
+
       function renderAdminView() {
         const main = document.getElementById('main-content');
         if (state.auth.role !== 'admin') {
@@ -1899,7 +2021,7 @@
               </div>
               <h2 class="font-academic text-lg font-bold text-navy-900">Head of Department Access</h2>
               <p class="text-xs text-slate-500 mt-1.5 mb-5 leading-relaxed">
-                Sign in with your HoD Admin username and password to manage leader accounts, rotate passwords, reopen submitted grades, lock deadlines, or archive cycles.
+                Sign in with your HoD Admin username and password to manage leader accounts, copy teacher credentials, reopen submitted grades, lock deadlines, or archive cycles.
               </p>
               <button id="btn-trigger-admin-login" type="button" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition">
                 Sign In as HoD Admin
@@ -1930,6 +2052,10 @@
                   <div class="flex items-center gap-1.5">
                     <input data-pwd-input="${escapeHtml(u.username)}" type="${state.showPinsInAdmin ? 'text' : 'password'}" value="${escapeHtml(u.password)}" class="w-28 px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-mono bg-white focus:ring-2 focus:ring-navy-700 focus:outline-none" />
                     <button data-pwd-save="${escapeHtml(u.username)}" type="button" class="px-2.5 py-1 rounded-lg bg-parchment-100 hover:bg-parchment-200 text-xs font-semibold text-navy-900">Save</button>
+                    <button data-copy-creds="${escapeHtml(u.username)}" type="button" title="Copy username & password to share with teacher" class="px-2.5 py-1 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" /></svg>
+                      Copy Login
+                    </button>
                   </div>
                 </td>
                 <td class="py-3 px-4 text-xs">
@@ -2024,9 +2150,13 @@
               <div class="px-6 py-4 border-b border-parchment-200 flex flex-wrap items-center justify-between gap-3 bg-parchment-50">
                 <div>
                   <h2 class="font-academic text-base font-bold text-navy-900">Grade Level Leader Accounts &amp; Passwords</h2>
-                  <p class="text-xs text-slate-500 mt-0.5">Stored in your Google Sheet's <strong class="font-mono">Users</strong> tab.</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Stored in your Google Sheet's <strong class="font-mono">Users</strong> tab. Click <strong>Copy Login</strong> to copy a teacher's username &amp; password to share.</p>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button id="btn-copy-all-creds" type="button" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" /></svg>
+                    Copy All Leader Logins
+                  </button>
                   <button id="btn-toggle-pins" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">
                     ${state.showPinsInAdmin ? 'Hide Passwords' : 'Show Passwords'}
                   </button>
@@ -2042,7 +2172,7 @@
                       <th class="py-2.5 px-4">Leader Name</th>
                       <th class="py-2.5 px-4">Username</th>
                       <th class="py-2.5 px-4">Assigned Grade Slots</th>
-                      <th class="py-2.5 px-4">Password</th>
+                      <th class="py-2.5 px-4">Password &amp; Share</th>
                       <th class="py-2.5 px-4">Status</th>
                     </tr>
                   </thead>
@@ -2130,6 +2260,28 @@
         document.getElementById('btn-toggle-pins').addEventListener('click', () => {
           state.showPinsInAdmin = !state.showPinsInAdmin;
           renderAdminView();
+        });
+
+        document.getElementById('btn-copy-all-creds').addEventListener('click', () => {
+          const leaders = state.users.filter((u) => u.role === 'leader' && u.active);
+          if (!leaders.length) {
+            showToast('No active leader accounts to copy.', 'warning');
+            return;
+          }
+          const block = leaders.map((u) => formatUserCredentialsMessage(u)).join('\n\n------------------------------\n\n');
+          copyTextToClipboard(block, `Copied credentials for all ${leaders.length} Grade Level Leaders!`);
+        });
+
+        main.querySelectorAll('[data-copy-creds]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetUser = btn.getAttribute('data-copy-creds');
+            const userObj = state.users.find((u) => u.username === targetUser);
+            if (!userObj) return;
+            const input = main.querySelector(`[data-pwd-input="${targetUser}"]`);
+            const livePwd = input ? input.value.trim() : userObj.password;
+            const msg = formatUserCredentialsMessage({ ...userObj, password: livePwd });
+            copyTextToClipboard(msg, `Copied login credentials for ${userObj.fullName}!`);
+          });
         });
 
         document.getElementById('btn-rotate-pins').addEventListener('click', async () => {
@@ -2257,6 +2409,85 @@
         root.innerHTML = '';
       }
 
+      /* --- Multi-Grade Selection Popup (for Leaders assigned to 2+ grades) --- */
+      function openMultiGradePickerModal() {
+        const assignedSlots = state.slots.filter((s) => state.auth.allowedSlots.includes(s.id));
+        if (assignedSlots.length === 0) return;
+        if (assignedSlots.length === 1) {
+          openEditorModal(assignedSlots[0].id);
+          return;
+        }
+
+        const cardsHtml = assignedSlots
+          .map((slot) => {
+            const effStatus = getEffectiveStatus(slot);
+            return `
+              <button data-pick-slot="${slot.id}" type="button" class="w-full text-left p-4 rounded-xl border border-parchment-200 bg-white hover:border-navy-800 hover:bg-parchment-50 shadow-xs transition flex items-center justify-between gap-3 group">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-academic text-lg font-bold text-navy-900 group-hover:text-navy-800">${escapeHtml(slot.label)}</span>
+                    ${getTrackBadgeHtml(slot)}
+                  </div>
+                  <div class="text-[11px] text-slate-500 mt-1">
+                    Last updated: ${slot.updatedAt ? escapeHtml(formatDateTime(slot.updatedAt)) : 'Not started yet'}
+                  </div>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                  ${getStatusBadgeHtml(effStatus)}
+                  <span class="px-3 py-1.5 rounded-lg bg-navy-900 text-white text-xs font-bold group-hover:bg-navy-800 transition">
+                    Open &rarr;
+                  </span>
+                </div>
+              </button>
+            `;
+          })
+          .join('');
+
+        openModal(
+          `
+          <div class="px-5 py-4 border-b border-parchment-200 bg-navy-900 text-white flex items-center justify-between">
+            <div>
+              <h3 class="font-academic text-base font-bold">Select Grade to Add or Edit Material</h3>
+              <p class="text-[11px] text-slate-300 mt-0.5">
+                Welcome, ${escapeHtml(state.auth.fullName)}. You lead ${assignedSlots.length} grades — choose which one to open:
+              </p>
+            </div>
+            <button id="m-close" type="button" class="text-slate-300 hover:text-white font-bold text-lg leading-none">&times;</button>
+          </div>
+          <div class="p-5 space-y-3 bg-parchment-50 overflow-y-auto">
+            ${cardsHtml}
+            <p class="text-[11px] text-slate-500 pt-1 text-center">
+              Tip: You can also switch between your grades anytime using the dropdown at the top of the editor window.
+            </p>
+          </div>
+          <div class="px-5 py-3 border-t border-parchment-200 bg-white flex justify-end">
+            <button id="picker-cancel" type="button" class="px-4 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+              Cancel
+            </button>
+          </div>
+        `,
+          'max-w-lg'
+        );
+
+        document.getElementById('m-close').addEventListener('click', closeModal);
+        document.getElementById('picker-cancel').addEventListener('click', closeModal);
+        document.querySelectorAll('[data-pick-slot]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const chosenId = btn.getAttribute('data-pick-slot');
+            openEditorModal(chosenId);
+          });
+        });
+      }
+
+      function openLeaderEditorOrPicker() {
+        if (state.auth.role !== 'leader' || state.auth.allowedSlots.length === 0) return;
+        if (state.auth.allowedSlots.length > 1) {
+          openMultiGradePickerModal();
+        } else {
+          openEditorModal(state.auth.allowedSlots[0]);
+        }
+      }
+
       /* --- Sheet Connection Modal --- */
       function openSheetConfigModal() {
         const currentUrl = getApiUrl();
@@ -2315,18 +2546,18 @@
         });
       }
 
-      /* --- Sign In Modal (Leaders & HoD Admin) --- */
-      function openSignInModal(targetSlotId = null, prefillUser = '') {
+      /* --- Sign In Modal (Leaders & HoD Admin + Continue as Guest) --- */
+      function openSignInModal(targetSlotId = null, prefillUser = '', showGuestOption = true) {
         const targetSlot = targetSlotId ? state.slots.find((s) => s.id === targetSlotId) : null;
         openModal(
           `
           <div class="px-5 py-4 border-b border-parchment-200 bg-navy-900 text-white flex items-center justify-between">
             <div>
-              <h3 class="font-academic text-base font-bold">Grade Leader &amp; HoD Sign In</h3>
+              <h3 class="font-academic text-base font-bold">English Department Portal — Sign In</h3>
               <p class="text-[11px] text-slate-300 mt-0.5">${
                 targetSlot
                   ? `Sign in to edit ${escapeHtml(targetSlot.label)} (${escapeHtml(targetSlot.leader)})`
-                  : 'Enter your department username and password.'
+                  : 'Sign in as a Grade Level Leader or HoD Admin, or continue as a Guest to view.'
               }</p>
             </div>
             <button id="m-close" type="button" class="text-slate-300 hover:text-white font-bold text-lg leading-none">&times;</button>
@@ -2341,15 +2572,37 @@
               <input id="login-pass" type="password" required placeholder="Enter your password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-navy-700 focus:outline-none" />
             </div>
             <div id="login-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
-            <button id="login-submit" type="submit" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow-sm transition">
-              Sign In
-            </button>
+            <div class="space-y-2 pt-1">
+              <button id="login-submit" type="submit" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow-sm transition">
+                Sign In
+              </button>
+              ${
+                showGuestOption
+                  ? `<button id="btn-continue-guest" type="button" class="w-full py-2.5 rounded-xl bg-parchment-100 hover:bg-parchment-200 border border-parchment-200 text-navy-900 text-xs font-semibold transition">
+                       Continue as Guest (View Only)
+                     </button>`
+                  : ''
+              }
+            </div>
           </form>
         `,
           'max-w-md'
         );
 
-        document.getElementById('m-close').addEventListener('click', closeModal);
+        const dismissAsGuest = () => {
+          state.guestPromptDismissed = true;
+          closeModal();
+        };
+
+        document.getElementById('m-close').addEventListener('click', dismissAsGuest);
+        const btnGuest = document.getElementById('btn-continue-guest');
+        if (btnGuest) {
+          btnGuest.addEventListener('click', () => {
+            dismissAsGuest();
+            showToast('Viewing portal as Guest (read-only).', 'info');
+          });
+        }
+
         setTimeout(() => {
           const el = prefillUser ? document.getElementById('login-pass') : document.getElementById('login-user');
           if (el) el.focus();
@@ -2408,19 +2661,23 @@
             };
           }
 
+          state.guestPromptDismissed = true;
+          if (state.auth.role === 'leader') {
+            state.activeTab = 'my-grades';
+          }
+
           closeModal();
           showToast(`Welcome, ${state.auth.fullName}!`, 'success');
           renderApp();
 
           if (targetSlotId && canUserEditSlot(targetSlotId)) {
             openEditorModal(targetSlotId);
-          } else if (state.auth.role === 'leader' && state.auth.allowedSlots.length > 0 && !targetSlotId) {
-            openEditorModal(state.auth.allowedSlots[0]);
+          } else if (state.auth.role === 'leader' && state.auth.allowedSlots.length > 1 && !targetSlotId) {
+            openMultiGradePickerModal();
           }
         });
       }
 
-      /* --- Preview Modal --- */
       /* --- HoD approval actions --- */
       async function approveSlot(slot) {
         if (state.auth.role !== 'admin') return;
@@ -2496,6 +2753,7 @@
         });
       }
 
+      /* --- Preview Modal --- */
       function openPreviewModal(slot) {
         openModal(
           `
@@ -2755,20 +3013,22 @@
 
         const switcherHtml =
           editableSlots.length > 1
-            ? `<select id="ed-slot-switcher" class="px-2.5 py-1 rounded-lg bg-white/15 border border-white/25 text-white text-xs font-semibold focus:outline-none">
-                ${editableSlots
-                  .map(
-                    (s) =>
-                      `<option value="${s.id}" class="text-navy-900" ${s.id === slot.id ? 'selected' : ''}>${escapeHtml(s.label)} (${escapeHtml(SLOT_GROUPS[getSlotGroup(s)].short)})</option>`
-                  )
-                  .join('')}
-               </select>`
+            ? `<div class="inline-flex items-center gap-1.5 bg-white/10 border border-white/20 rounded-lg px-2 py-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-gold-400">Switch Grade:</span>
+                <select id="ed-slot-switcher" class="bg-transparent text-white text-xs font-semibold focus:outline-none">
+                  ${editableSlots
+                    .map(
+                      (s) =>
+                        `<option value="${s.id}" class="text-navy-900" ${s.id === slot.id ? 'selected' : ''}>${escapeHtml(s.label)} (${escapeHtml(SLOT_GROUPS[getSlotGroup(s)].short)})</option>`
+                    )
+                    .join('')}
+                </select>
+               </div>`
             : '';
 
         const parsedInitial = parseEnglishSectionsFromHtml(slot.html, slot);
         let builderItems = parsedInitial.items;
         let activeEditorMode = parsedInitial.isStructured ? 'sections' : 'raw';
-        // Never pre-select a default exam type for new/not-started uploads so leaders actively choose the right one
         const initialExamType =
           slot.status !== 'Not Started' && EXAM_TYPE_OPTIONS.includes(slot.examType)
             ? slot.examType
@@ -3232,7 +3492,9 @@
       function renderApp() {
         animateNext = true;
         renderHeader();
-        if (state.activeTab === 'dashboard') {
+        if (state.activeTab === 'my-grades') {
+          renderMyGradesView();
+        } else if (state.activeTab === 'dashboard') {
           renderDashboardView();
         } else if (state.activeTab === 'compare') {
           renderCompareView();
@@ -3252,6 +3514,9 @@
 
       // Initial Boot
       renderApp();
+      if (state.auth.role === 'viewer' && !state.guestPromptDismissed) {
+        openSignInModal(null, '', true);
+      }
       if (isConnectedToSheet()) {
         syncFromSheet(true);
       }
