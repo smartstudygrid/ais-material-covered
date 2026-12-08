@@ -512,6 +512,7 @@
          ----------------------------------------------------------------------- */
       const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzX7Mh0Qf-lXhgUXyhO4J_2YV-sAIxXJaUkueUpN13gUMOtMe7GmvXvGi2UsaeQPZYBXA/exec';
       const STORAGE_URL_KEY = 'eng_portal_apps_script_url';
+      const PORTAL_PUBLIC_URL = 'https://smartstudygrid.github.io/ais-material-covered/';
       const HOD_NAME = 'Amanullah Khan';
       const HOD_TITLE = 'Head of Dept';
       const HOD_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1U6vOPzPnHMdAQcdBgWEqyJ0gbqiPfpHhChemsFsdKws/edit?gid=1290044312#gid=1290044312';
@@ -2004,6 +2005,7 @@
               .join(' & ');
         return [
           'English Dept — Material Covered Portal',
+          `Portal Link: ${PORTAL_PUBLIC_URL}`,
           `Teacher: ${u.fullName}`,
           `Assigned Grade(s): ${assigned || 'None'}`,
           `Username: ${u.username}`,
